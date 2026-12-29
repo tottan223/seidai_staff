@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="厨房ボード">
+<title>鮨せい大 厨房ボード</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation}
+body{height:100vh;height:100dvh;overflow:hidden;background:#f3f1ec;color:#1f2428;font-family:"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif;padding:20px 28px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:inherit}
+[hidden]{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px}
+#date,#time{font-size:42px;font-weight:700;white-space:nowrap}#time{font-variant-numeric:tabular-nums;min-width:125px;text-align:right}
+#tabs{display:flex;gap:6px;background:#dfdbd2;border-radius:14px;padding:6px}
+#tabs button{font-size:26px;font-weight:700;padding:13px 24px;border-radius:10px;color:#555d63;white-space:nowrap}
+#tabs button.on{background:#1f4e79;color:#fff}
+main{min-height:0}main>section{height:100%;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;justify-content:space-between;align-items:center;min-height:62px;gap:16px}
+h2{font-size:28px;font-weight:700}h2 small{font-size:23px;font-weight:500;color:#555d63;margin-left:14px}
+.main{background:#1f4e79;color:#fff;font-size:25px;font-weight:700;border-radius:12px;padding:17px 24px;white-space:nowrap}
+#got{font-size:22px;color:#555d63;white-space:nowrap}#warn{background:#b3261e;color:#fff;border-radius:12px;padding:13px 20px;font-size:27px;font-weight:700;line-height:1.4}#dm{background:#fff7d6;border-radius:12px;padding:10px 20px;font-size:25px}
+#form dl{font-size:28px;line-height:1.5;display:grid;grid-template-columns:auto 1fr;gap:10px 28px}#form dt{color:#555d63;white-space:nowrap}#form dd{white-space:pre-line;font-weight:600;overflow-wrap:anywhere}#form dd.al{color:#b3261e}
+#more{position:absolute;right:28px;background:#b3261e;color:#fff;font-size:22px;font-weight:700;border-radius:10px;padding:4px 16px;transform:translateY(-100%)}
+.empty{font-size:28px;line-height:1.7;color:#555d63;border:3px dashed #b9bdbf;border-radius:16px;padding:40px;text-align:center}
+#trash{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.k{border-radius:16px;padding:24px 22px;display:flex;flex-direction:column;justify-content:space-between;background:#fff;border:3px solid #1f4e79;width:100%}
+.k b{font-size:42px;line-height:1.2;white-space:nowrap}.k p{font-size:25px;line-height:1.5;color:#3d464c}.k .s{font-size:31px;line-height:1.35;font-weight:700;color:#1f4e79}
+.k.no{background:transparent;border:3px dashed #b9bdbf}.k.no *{color:#6b7379}
+.k.ok{background:#dcebdf;border-color:#2e6b3e}.k.ok .s{color:#2e6b3e}
+#jobs{display:grid;grid-template-columns:1fr 1fr;gap:10px}#jobs button{background:#fff;border-radius:12px;padding:15px 20px;font-size:26px;font-weight:600}#jobs .ok{background:#dcebdf;color:#2e6b3e}
+footer{display:flex;align-items:stretch;gap:14px}
+#note{flex:1;background:#fff;border-radius:14px;padding:13px 20px;font-size:25px;line-height:1.45}#note p.w{color:#b3261e;font-weight:700}
+#snd{background:#b3261e;color:#fff;font-size:25px;font-weight:700;border-radius:14px;padding:14px 22px}
+#tst{font-size:20px;color:#555d63;padding:0 14px;border-radius:14px;background:#e4e0d7}
+.over{position:fixed;inset:0;padding:20px 28px;background:#f3f1ec;z-index:5;display:flex;flex-direction:column;gap:12px;justify-content:space-between;overflow:auto}
+.f h3{font-size:23px;margin-bottom:8px;color:#3d464c}.c{display:flex;flex-wrap:wrap;gap:9px}
+.c button{background:#fff;border:3px solid #cfcbc1;border-radius:12px;font-size:25px;font-weight:600;padding:11px 18px;min-width:66px;text-align:center}
+.c button.on{background:#1f4e79;border-color:#1f4e79;color:#fff}.c.al button.on{background:#b3261e;border-color:#b3261e}
+.act{display:flex;gap:14px}#form .act{position:sticky;bottom:0;background:#f3f1ec;padding-top:6px}.act button{font-size:27px;font-weight:700;border-radius:12px;padding:17px 30px;background:#dfdbd2}.act .main{background:#1f4e79;flex:1;text-align:center}.act .main:disabled{opacity:.35}.act .del{color:#b3261e}
+#test{align-items:center;justify-content:center;gap:22px;text-align:center}#test strong{font-size:190px;line-height:1;font-variant-numeric:tabular-nums}#test p{font-size:30px;line-height:1.5}#test p.w{color:#b3261e;font-weight:700}
+#call{position:fixed;inset:0;background:#8f1d14;padding:26px 32px;display:none;flex-direction:column;gap:18px;z-index:9}#call.on{display:flex}
+#call button{flex:1;min-height:0;border-radius:18px;background:#fff;padding:0 36px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+#call b{font-size:92px;line-height:1.15}#call.n1 button{flex-direction:column;justify-content:center;gap:40px}#call.n1 b{font-size:130px;white-space:nowrap}#call.n1 span{text-align:center;font-size:32px}#call.n1 i{font-size:40px}#call.n3 b{font-size:72px}#call.n4 b{font-size:58px}
+#call span{flex:none;text-align:right;font-size:26px;color:#4a5359;line-height:1.5}#call i{display:block;font-style:normal;font-weight:700;color:#8f1d14;font-size:30px}
+#call button.f{animation:f .5s 2}@keyframes f{50%{background:#ffd9a0}}
+@media(orientation:portrait){header{flex-wrap:wrap}#tabs{order:3;width:100%}#tabs button{flex:1;text-align:center}#trash{grid-template-columns:1fr}#call.n1 b{font-size:118px}#call b{font-size:72px}}
+#prep{gap:8px!important}#tabs small{font-size:.8em;font-weight:600}
+#chart{flex:1;min-height:424px;position:relative;background:#fff;border:1px solid #c4cac9}
+#chart .ax{position:absolute;left:0;right:0;top:0;height:36px;background:#7f8e8b;color:#fff;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+#chart .ax b{position:absolute;left:0;width:66px;line-height:36px;text-align:center}#chart .ax span{position:absolute;line-height:36px;padding-left:7px;white-space:nowrap}
+#chart .ax div{position:absolute;left:66px;right:0;top:0;bottom:0}#chart .rows{position:absolute;left:66px;right:0;top:36px;bottom:0}
+.rl{position:absolute;left:-66px;right:0;border-top:1px solid #dfe3e2}.rl b{display:flex;align-items:center;justify-content:center;width:66px;height:100%;font-size:23px;background:#eef1f0;color:#3d464c}
+.vl{position:absolute;top:0;bottom:0;border-left:1px solid #dfe3e2}.vl.h{border-left:1px dashed #e7eae9}.now{position:absolute;top:0;bottom:0;border-left:3px solid rgba(31,36,40,.35);z-index:3;pointer-events:none}
+.bk{position:absolute;padding:0 10px 0 12px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;background:#e3ecf8;border:1px solid #fff;border-left:6px solid #4c7fc4;line-height:1.18;font-size:23px;z-index:1}
+.bk>*{padding-bottom:4px;margin-bottom:-4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:none}.bk b{font-size:25px}.bk i{font-style:normal;color:#2f5f9f;margin-right:10px}.bk u{text-decoration:none;font-weight:500;color:#1f2428;margin-left:14px}
+.a,.it b{font-weight:500;color:#6b7379}.a.yes,.it b.yes{font-weight:700;color:#a3352b}.bk.one{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}.bk.one b{flex:0 0 auto;max-width:52%;font-size:23px}.bk.one .a{flex:0 1 auto;min-width:72px}
+.bk.big .a{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.bk.past{opacity:.45}.none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:27px;color:#6b7379;z-index:2}
+#strip{flex:0 1 auto;max-height:34%;overflow:auto;display:flex;flex-direction:column;gap:5px}#strip:empty{display:none}
+.it{flex:none;background:#fff;border:1px solid #c4cac9;padding:6px 14px;font-size:22px;line-height:1.35;overflow-wrap:anywhere}.it span{font-weight:600;margin-right:14px}
+#note small{float:right;font-size:18px;color:#6b7379;margin-top:3px}
+body:not(.close){padding:12px 20px;gap:9px}body:not(.close) #date,body:not(.close) #time{font-size:34px}body:not(.close) #tabs{padding:4px}body:not(.close) #tabs button{font-size:24px;padding:9px 26px}
+body:not(.close) footer{min-height:50px}body:not(.close) #note{padding:8px 16px;font-size:22px;border-radius:8px}body:not(.close) #tst br{display:none}body:not(.close) #tst{font-size:18px;border-radius:8px}body:not(.close) #snd{padding:8px 18px;font-size:22px;border-radius:8px;background:#1f4e79}
+</style></head><body>
+<header><div id="date"></div><div id="tabs"><button data-m="night">夜</button><button data-m="lunch">昼<small id="ln"></small></button><button data-m="close">片付け</button></div><div id="time"></div></header>
+<main>
+ <section id="prep"><div id="warn" hidden></div><div id="dm" hidden></div><div id="chart"></div><div id="strip"></div></section><button id="more" hidden></button>
+ <section id="close" hidden><div class="head"><h2>今夜出すゴミ<small>夜0時までに、ゴミ置き場へ。出したら触る</small></h2></div><div id="trash"></div><div id="jobs"></div></section>
+</main>
+<footer><div id="note"></div><button id="snd">触ると音が出ます</button><button id="tst">テンキー<br>の試験</button></footer>
+<div class="over" id="form" hidden></div>
+<div class="over" id="test" hidden><p class="w">試験中：呼び出しの画面は出ません</p><p>届いた回数</p><strong id="cnt">0</strong><p id="last">テンキーを押してください</p><div class="act"><button id="tz">0に戻す</button><button id="tx">試験を終わる</button></div></div>
+<div id="call" aria-live="assertive"></div>
+<script>
+// ======== 店の決まり（変えるときはここだけ） ========
+const MSG={5:'とりあえず来て',1:'お水',3:'お皿を下げて',7:'ドリンクの注文',9:'お会計'};   // 仮。0は取り消し
+const JOBS=[];                                                      // 閉店作業の一覧（スタッフの書き出し待ち）
+const NOTICE=[ // [最初の日, 最後の日, 文, 強調]
+ ['2026-12-29','2027-01-03','年末年始は、ゴミの回収がない日があるかもしれません。出す前に確かめてください。',1],
+ ['2027-01-04','2027-01-07','1月8日（金）の夜から、不燃ゴミを出す日が 月・水・金 に変わります。',0],
+ ['2027-01-08','2027-01-14','不燃ゴミを出す日は、月・水・金 の夜に変わりました。',0]];
+// ゴミの正本：ポータル管理「仕事の手順」＞「ゴミの出し方」。出す曜日＝業者が来る日の前の晩
+const burn=x=>x.getDay()!==6;
+const other=x=>(x>=new Date(2027,0,8)?[1,3,5]:[0,3]).includes(x.getDay());
+const TRASH=[['燃えるゴミ','藤ビルの専用袋に入れる',burn],['段ボール','',burn],['不燃ゴミ','発泡スチロール・ビン・<br>缶・ペットボトル<br>藤ビルの専用袋に入れる',other]];
+
+const $=i=>document.getElementById(i),W='日月火水木金土',P=n=>String(n).padStart(2,'0');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+
+// ======== 付け台からの呼び出し ========
+const OFF={End:1,ArrowDown:2,PageDown:3,ArrowLeft:4,Clear:5,ArrowRight:6,Home:7,ArrowUp:8,PageUp:9,Insert:0}; // NumLockが切れていても同じ番号に読む
+let calls=load('sb_calls',[]).filter(z=>MSG[z.k]&&Date.now()-z.at<18e5),ac,lastZero=0,lastDone={};
+try{navigator.audioSession.type='playback'}catch(e){}
+function sound(){const on=!!ac&&ac.state==='running';$('snd').hidden=on;}
+function beep(){try{
+ if(!ac||ac.state==='closed'){ac=new(window.AudioContext||webkitAudioContext)();ac.onstatechange=sound;}
+ const go=()=>{sound();[0,.28].forEach((s,i)=>{const o=ac.createOscillator(),v=ac.createGain(),q=ac.currentTime+s;o.frequency.value=i?660:880;v.gain.setValueAtTime(.0001,q);v.gain.exponentialRampToValueAtTime(.5,q+.02);v.gain.exponentialRampToValueAtTime(.0001,q+.5);o.connect(v).connect(ac.destination);o.start(q);o.stop(q+.55);});};
+ if(ac.state==='running')go();else ac.resume().then(go,sound);
+}catch(e){}}
+function num(e){const m=/^(?:Numpad|Digit)(\d)$/.exec(e.code||'');if(/^\d$/.test(e.key))return+e.key;if(e.key in OFF)return OFF[e.key];return m?+m[1]:null;}
+function press(k){const now=Date.now();
+ if(k===0){if(now-lastZero>600&&calls.length){calls.pop();show();}lastZero=now;return;}
+ if(!MSG[k])return;const x=calls.find(z=>z.k===k);
+ if(x){if(now-x.p>3000){x.r=now;x.again=0;beep();show(k);}x.p=now;return;}  // 連打は1件。3秒以上あけた押し直しは催促
+ if(now-(lastDone[k]||0)<1500)return;
+ calls.push({k,at:now,p:now,r:now,again:0});beep();show(k);}
+function show(f){save('sb_calls',calls);const c=$('call');c.className=calls.length?'on n'+Math.min(calls.length,4):'';c.innerHTML='';
+ for(const z of calls){const b=document.createElement('button'),n=Math.floor((Date.now()-z.at)/60000);b.innerHTML='<b></b><span><i>'+(n?n+'分前':'今')+'</i>触ると消えます</span>';b.firstChild.textContent=MSG[z.k];if(z.k===f)b.className='f';b.onclick=()=>{lastDone[z.k]=Date.now();calls=calls.filter(y=>y!==z);show();};c.append(b);}}
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();const k=num(e);if(e.repeat)return;if(!$('test').hidden)return tested(e);if(k!==null)press(k);});
+setInterval(()=>{let s=0;for(const z of calls)if(!z.again&&Date.now()-z.r>20000){z.again=1;s=1;}if(s)beep();if(calls.length)show();},5000);
+$('snd').onclick=beep;
+
+// ======== テンキーの試験（回数と、前に押してからの時間） ========
+let hits=0,hitAt=0;
+function tested(e){const k=num(e),now=Date.now();hits++;$('cnt').textContent=hits;const g=hitAt?Math.round((now-hitAt)/1000):0;
+ $('last').textContent=(k===null?'数字ではないキー':'番号 '+k)+(hitAt?'（前から '+(g>=60?Math.floor(g/60)+'分':'')+g%60+'秒）':'');hitAt=now;beep();}
+const tz=()=>{hits=0;hitAt=0;$('cnt').textContent=0;$('last').textContent='テンキーを押してください';};
+let testAt=0;$('tst').onclick=()=>{tz();testAt=Date.now();$('test').hidden=false;beep();};$('tz').onclick=tz;$('tx').onclick=()=>$('test').hidden=true;
+
+// ======== 日付と画面の切り替え。朝5時までは前の日の夜として扱う ========
+const back=now=>new Date(now-5*36e5);
+const night=now=>{const x=back(now);return new Date(x.getFullYear(),x.getMonth(),x.getDate())};
+const key=x=>x.getFullYear()+'-'+P(x.getMonth()+1)+'-'+P(x.getDate());
+let mode='night'; // 夜が基本。昼は15時を過ぎたら夜に戻る。片付けは手で押したときだけ。朝5時に夜へ戻る
+let S=load('sb_day',null);
+function today(now){const d=key(night(now));if(!S||S.day!==d||!('res' in S)){S={day:d,res:null,done:[]};mode='night';save('sb_day',S);$('form').hidden=true;}}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw();});
+function next(f,x){for(let i=1;i<9;i++){const y=new Date(x.getFullYear(),x.getMonth(),x.getDate()+i);if(f(y))return '次は'+(i===1?'明日':W[y.getDay()]+'曜')+'の夜';}}
+// ======== チャート：横が時間、縦が席 ========
+// メールに終わりの時刻はないので、TableCheckと同じ長さで描く（昼2時間・夜2時間半）。次の組が同じ席に入るならそこまで
+const LUNCH=120,DINNER=150,SPLIT=960; // 16:00より前を昼とみなす
+const mins=t=>{const[h,m]=t.split(':').map(Number);return(h<5?h+24:h)*60+m},clock=v=>(v/60|0)%24+':'+P(v%60);
+const seats=v=>[...new Set((said(v).normalize('NFKC').match(/\d+/g)||[]).map(Number))].filter(v=>v<50).sort((a,b)=>a-b);
+const word={yes:g=>short(g.al),no:()=>'なし',unknown:()=>'未確認'};
+let SEAT={}; // ボードでの席。TableCheckの席は変えない
+// 1組の席が離れているときは、空いている続きの席に寄せる。だめなら、ほかの1組も続きの席へ動かす
+function tidy(L){const M=12,hit=(a,b)=>a!==b&&a.s<b.e&&b.s<a.e,run=q=>q.every((v,i)=>!i||v===q[i-1]+1),free=(x,c,skip)=>!L.some(y=>y!==skip&&hit(x,y)&&y.p.some(v=>c.includes(v)));
+ const cand=x=>{const n=x.q.length,o=[];for(let a=1;a+n-1<=M;a++){const c=Array.from({length:n},(_,i)=>a+i);o.push([c,-10*c.filter(v=>x.q.includes(v)).length+c.filter(v=>v>10&&!x.q.includes(v)).length+c.reduce((s,v,i)=>s+Math.abs(v-x.q[i]),0)/100]);}return o.sort((a,b)=>a[1]-b[1])};
+ for(const x of L)x.p=x.q;
+ for(const x of L){if(x.q.length<2||x.q.includes(0)||run(x.q))continue;const C=cand(x),d=C.find(([c])=>free(x,c));if(d){x.p=d[0];continue;}
+  let best=null;for(const[c,k]of C){const B=L.filter(y=>hit(x,y)&&y.p.some(v=>c.includes(v)));if(B.length!==1||B[0].q.includes(0))continue;const y=B[0],old=x.p;x.p=c;const z=cand(y).find(([w])=>free(y,w));x.p=old;if(z&&(!best||k+z[1]+10*y.q.length<best[0]))best=[k+z[1]+10*y.q.length,c,y,z[0]];}
+  if(best){x.p=best[1];best[2].p=best[3];}}}
+function chart(all,now,lunch){
+ const L=all.map((g,i)=>({g,i,s:mins(g.t),q:seats(g.seat),k:kind(g.al)})).filter(x=>(x.s<SPLIT)===lunch),nm=mins(now.getHours()+':'+P(now.getMinutes()));
+ for(const x of L){x.e=x.s+(lunch?LUNCH:DINNER);for(const y of L)if(y.s>x.s&&y.s<x.e&&y.q.some(v=>x.q.includes(v)))x.e=y.s;}
+ tidy(L);SEAT={};L.forEach(x=>SEAT[x.i]=x.p);
+ const rows=[...new Set([0,1,2,3,4,5,6,7,8,9,10,...L.flatMap(x=>x.p)])].sort((a,b)=>a-b);
+ const z=lunch?[Math.min(720,...L.map(x=>x.s)),Math.max(840,...L.map(x=>x.e))]:[Math.min(1050,...L.map(x=>x.s)),Math.max(1380,...L.map(x=>x.e))],k=100/(z[1]-z[0]),X=v=>(v-z[0])*k,rh=100/rows.length,pc=v=>v.toFixed(3)+'%';let ax='',o='';
+ for(let v=Math.ceil(z[0]/30)*30;v<z[1];v+=30){if(v===z[0]||v%60===0&&(v-z[0])*k>7.5)ax+='<span style="left:'+pc(X(v))+'">'+clock(v)+'</span>';if(v>z[0])o+='<div class="vl'+(v%60?' h':'')+'" style="left:'+pc(X(v))+'"></div>';}
+ rows.forEach((v,i)=>o+='<div class="rl" style="top:'+pc(i*rh)+';height:'+pc(rh)+'"><b>'+(v===0?'個室':v)+'</b></div>');
+ for(const x of L){const runs=[];for(const v of x.p){const i=rows.indexOf(v),q=runs[runs.length-1];if(q&&q[1]===i-1)q[1]=i;else runs.push([i,i]);}
+  const same=L.filter(y=>y.s===x.s&&y.p.some(v=>x.p.includes(v))),w=(x.e-x.s)*k/same.length,l=X(x.s)+same.indexOf(x)*w,e=extra(x.g).replace(/\n/g,' ');
+  for(const q of runs){const n=q[1]-q[0]+1;o+='<button class="bk'+(n===1?' one':n>(e?3:2)?' big':'')+(nm>=x.e&&nm<1740?' past':'')+'" data-i="'+x.i+'" style="left:'+pc(l)+';width:'+pc(w)+';top:'+pc(q[0]*rh)+';height:'+pc(n*rh)+'"><b><i>'+x.g.n+'</i>'+esc(x.g.name)+(runs.length>1?'（席'+x.p.join('・')+'）':'')+'</b><span class="a '+x.k+'">'+esc(word[x.k](x.g))+(e&&n<3?'<u>'+esc(e)+'</u>':'')+'</span>'+(e&&n>2?'<span class="q">'+esc(e)+'</span>':'')+'</button>';}}
+ if(nm>z[0]&&nm<z[1])o+='<div class="now" style="left:'+pc(X(nm))+'"></div>';
+ return '<div class="ax"><b>席</b><div>'+ax+'</div></div><div class="rows">'+o+(L.length?'':'<p class="none">'+(lunch?'昼':'夜')+'の予約はありません</p>')+'</div>';}
+// 下の帯は、枠に書ききれなかった組と、席が決まっていない組だけ
+function strip(G){const cut=e=>e&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+14),I=new Set();document.querySelectorAll('#chart .bk').forEach(b=>{if(cut(b.querySelector('.a'))||cut(b.querySelector('.q')))I.add(+b.dataset.i)});
+ return G.map((g,i)=>{const no=!seats(g.seat).length&&(mins(g.t)<SPLIT)===(mode==='lunch');if(!no&&!I.has(i))return '';const k=kind(g.al),e=extra(g).replace(/\n/g,' ');return '<button class="it" data-i="'+i+'"><span>'+esc(g.t)+' '+esc(g.name)+' '+g.n+'名'+(no?'（席が決まっていません）':'')+'</span><b class="'+k+'">'+esc(word[k](g))+'</b>'+(e?' '+esc(e):'')+'</button>'}).join('');}
+function draw(){const now=new Date();today(now);if(mode==='lunch'&&now.getHours()>=15)mode='night';const x=night(now),m=mode==='close'?'close':'prep';
+ put($('date'),(x.getMonth()+1)+'月'+x.getDate()+'日（'+W[x.getDay()]+'）');put($('time'),now.getHours()+':'+P(now.getMinutes()));
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));$('prep').hidden=m!=='prep';$('close').hidden=m!=='close';document.body.classList.toggle('close',m==='close');
+ const R=S.res,G=R?R.guests:[],w=trouble(now);
+ const lun=G.filter(g=>mins(g.t)<SPLIT),now15=now.getHours()>=5&&now.getHours()<15;put($('ln'),lun.length&&now15?' '+lun.length+'組':'');const V=G.filter(g=>(mins(g.t)<SPLIT)===(mode==='lunch'));
+ $('warn').hidden=!w;put($('warn'),w);$('dm').hidden=!(R&&said(R.daymemo));put($('dm'),R?'当日メモ：'+esc(R.daymemo):'');
+ if(m==='prep'){put($('chart'),chart(G,now,mode==='lunch'));put($('strip'),strip(G));}
+ put($('trash'),TRASH.map(([n,p,f],i)=>{const y=f(x),ok=y&&S.done.includes('t'+i);return '<button data-k="'+(y?'t'+i:'')+'" class="k'+(y?ok?' ok':'':' no')+'"><b>'+n+'</b><p>'+p+'</p><div class="s">'+(ok?'✓ 出した':y?'今夜出す':'今夜は出さない<br>'+next(f,x))+'</div></button>'}).join(''));
+ put($('jobs'),JOBS.map((j,i)=>{const ok=S.done.includes('j'+i);return '<button data-k="j'+i+'" class="'+(ok?'ok':'')+'">'+(ok?'✓ ':'□ ')+j+'</button>'}).join(''));$('jobs').hidden=!JOBS.length;
+ const d=S.day,N=NOTICE.filter(n=>n[0]<=d&&d<=n[1]&&(m==='close'||n[3])).map(n=>'<p'+(n[3]?' class="w"':'')+'>'+n[2]+'</p>'),t=TRASH.filter(z=>z[2](x)).map(z=>z[0]);
+ put($('note'),(m==='prep'?'<p><b>'+V.length+'組 '+V.reduce((s,g)=>s+g.n,0)+'名</b>　今夜のゴミ：'+(t.join('・')||'出さない')+(R?'<small>'+hm(R.at)+' に読んだ予約</small>':'')+'</p>':'')+N.join('')||'<p>お知らせはありません</p>');
+ sound();more();if(!$('test').hidden&&Date.now()-Math.max(testAt,hitAt)>18e5)$('test').hidden=true;}
+// 画面に入りきらない組があるときは、必ず知らせる
+function more(){const g=$('strip'),b=$('more'),R=g.getBoundingClientRect(),n=$('prep').hidden?0:[...g.querySelectorAll('.it')].filter(e=>e.getBoundingClientRect().bottom>R.bottom+4).length;b.hidden=!n;b.style.top=(R.top-3)+'px';b.textContent='↓ 下にあと'+n+'件';}
+$('strip').onscroll=more;addEventListener('resize',more);$('more').onclick=()=>$('strip').scrollBy({top:120,behavior:'smooth'});
+$('close').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||!b.dataset.k)return;const k=b.dataset.k;S.done=S.done.includes(k)?S.done.filter(z=>z!==k):[...S.done,k];save('sb_day',S);draw();};
+
+// ======== 予約（Museのメール → GAS → このiPad）。合言葉はこのページの住所の # の後ろだけにあり、公開のコードには入れない ========
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),said=v=>{v=String(v??'').trim();return /^(記載なし|-|ー)?$/.test(v)?'':v};
+const hm=t=>{const d=new Date(t);return d.getMonth()+1+'/'+d.getDate()+' '+d.getHours()+':'+P(d.getMinutes())};
+// はっきり「なし」だけのときだけ「なし」。少しでも違えば、書いてあるまま赤で出す
+const kind=v=>!said(v)?'unknown':/^(なし|無し|無|ない|ありません|特になし|特にありません|none|no|nothing|n\/a|无|没有|없음)[.。!！]?$/i.test(said(v))?'no':'yes';
+// 変更があった予約は、最後の回答を先に見せる（全文は触ると出る）
+const short=v=>{const a=said(v).split(/回答\d*[:：]\s*/),z=a[a.length-1].trim();return a.length>1&&z&&kind(z)==='yes'?z:said(v)};
+const QA=/質問\d*[:：]?\s*アレルギー食材のあるお客様は[\s\S]*$/;
+const extra=g=>{const q=said(g.req);let m=said(g.memo).replace(QA,'').replace(/[／\s]+$/,'');if(q&&m.includes(q))m=m.replace(q,'').replace(/^[／\s]+/,'');return [q,m].filter(v=>v&&v!==said(g.al)).join('\n')};
+const H=new URLSearchParams(location.hash.slice(1)),API=/^[\w-]{20,}$/.test(H.get('api')||'')?'https://script.google.com/macros/s/'+H.get('api')+'/exec':'',KEY=H.get('k')||'';
+let okAt=0,failed='',busy=0;const born=Date.now();
+function trouble(now){if(!API||!KEY)return 'このiPadは、まだ予約とつながっていません。TableCheckを見てください';
+ if(failed==='key')return '合言葉が違います。TableCheckを見てください';
+ if(now-(okAt||born)>9e5)return '予約の確認ができていません。TableCheckを見てください';
+ if(!okAt&&!S.res)return '';
+ if(!S.res)return '今日の予約がまだ届いていません。TableCheckを見てください';
+ if(!S.res.valid)return '予約の数が合いません。必ずTableCheckを見てください';return '';}
+async function pull(){if(!API||!KEY||busy)return;busy=1;const day=S.day,c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+ try{const j=await(await fetch(API,{method:'POST',body:JSON.stringify({key:KEY,day}),signal:c.signal})).json();
+  if(!j.ok){failed=j.error;}else if(j.day===S.day){failed='';okAt=Date.now();if(j.found&&(!S.res||j.at>=S.res.at)){j.guests.sort((p,q)=>p.t.padStart(5,'0')<q.t.padStart(5,'0')?-1:p.t.padStart(5,'0')>q.t.padStart(5,'0')?1:0);S.res=j;save('sb_day',S);}}
+ }catch(e){failed='net'}clearTimeout(t);busy=0;draw();}
+$('prep').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const g=S.res.guests[+b.dataset.i],y=kind(g.al)==='yes';
+ $('form').innerHTML='<h2>'+esc(g.t)+'　'+esc(g.name)+'　'+g.n+'名</h2><dl><dt>アレルギー</dt><dd'+(y?' class="al"':'')+'>'+esc(said(g.al)||'未確認（予約に書かれていません）')+'</dd><dt>要望</dt><dd>'+esc(said(g.req)||'記載なし')+'</dd><dt>メモ</dt><dd>'+esc(said(g.memo)||'記載なし')+'</dd><dt>席</dt><dd>'+esc((q=>q&&q.length&&q.join()!==seats(g.seat).join()?q.join(', ')+'（TableCheckでは '+said(g.seat)+'）':said(g.seat)||'未定')(SEAT[b.dataset.i]))+'</dd><dt>経路</dt><dd>'+esc(said(g.via)||'記載なし')+'</dd></dl><div class="act"><button class="main">閉じる</button></div>';$('form').hidden=false;};
+$('form').onclick=e=>{if(e.target.closest('.main'))$('form').hidden=true;};
+
+async function awake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
+awake();document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();draw();}});addEventListener('pointerdown',()=>{if(!ac||ac.state!=='running')beep();awake();},{once:true});
+draw();if(calls.length)show();setInterval(draw,5000);pull();setInterval(pull,18e4);
+</script></body></html>
