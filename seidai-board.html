@@ -74,6 +74,7 @@ body:not(.close) footer{min-height:50px}body:not(.close) #note{padding:8px 16px;
 <script>
 // ======== 店の決まり（変えるときはここだけ） ========
 const MSG={5:'とりあえず来て',1:'お水',3:'お皿を下げて',7:'ドリンクの注文',9:'お会計'};   // 仮。0は取り消し
+const READ_AT=[10,16];                                               // Museが予約を読む時刻。30分待っても届かなければ知らせる
 const JOBS=[];                                                      // 閉店作業の一覧（スタッフの書き出し待ち）
 const NOTICE=[ // [最初の日, 最後の日, 文, 強調]
  ['2026-12-29','2027-01-03','年末年始は、ゴミの回収がない日があるかもしれません。出す前に確かめてください。',1],
@@ -153,7 +154,7 @@ function chart(all,now,lunch){
   const same=L.filter(y=>y.s===x.s&&y.p.some(v=>x.p.includes(v))),w=(x.e-x.s)*k/same.length,l=X(x.s)+same.indexOf(x)*w,e=extra(x.g).replace(/\n/g,' ');
   for(const q of runs){const n=q[1]-q[0]+1;o+='<button class="bk'+(n===1?' one':n>(e?3:2)?' big':'')+(nm>=x.e&&nm<1740?' past':'')+'" data-i="'+x.i+'" style="left:'+pc(l)+';width:'+pc(w)+';top:'+pc(q[0]*rh)+';height:'+pc(n*rh)+'"><b><i>'+x.g.n+'</i>'+esc(x.g.name)+(runs.length>1?'（席'+x.p.join('・')+'）':'')+'</b><span class="a '+x.k+'">'+esc(word[x.k](x.g))+(e&&n<3?'<u>'+esc(e)+'</u>':'')+'</span>'+(e&&n>2?'<span class="q">'+esc(e)+'</span>':'')+'</button>';}}
  if(nm>z[0]&&nm<z[1])o+='<div class="now" style="left:'+pc(X(nm))+'"></div>';
- return '<div class="ax"><b>席</b><div>'+ax+'</div></div><div class="rows">'+o+(L.length?'':'<p class="none">'+(!S.res?'予約をまだ読めていません':!S.res.valid?'TableCheckを見てください':(lunch?'昼':'夜')+'の予約はありません')+'</p>')+'</div>';}
+ return '<div class="ax"><b>席</b><div>'+ax+'</div></div><div class="rows">'+o+(L.length?'':'<p class="none">'+(!S.res?(back(now).getHours()+5+now.getMinutes()/60<READ_AT[0]+.5?'今日の予約は'+READ_AT[0]+'時ごろに届きます':'予約をまだ読めていません'):!S.res.valid?'TableCheckを見てください':(lunch?'昼':'夜')+'の予約はありません')+'</p>')+'</div>';}
 // 下の帯は、枠に書ききれなかった組と、席が決まっていない組だけ
 function strip(G){const cut=e=>e&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+14),I=new Set();document.querySelectorAll('#chart .bk').forEach(b=>{if(cut(b.querySelector('.a'))||cut(b.querySelector('.q')))I.add(+b.dataset.i)});
  return G.map((g,i)=>{const no=!seats(g.seat).length&&(mins(g.t)<SPLIT)===(mode==='lunch');if(!no&&!I.has(i))return '';const k=kind(g.al),e=extra(g).replace(/\n/g,' ');return '<button class="it" data-i="'+i+'"><span>'+esc(g.t)+' '+esc(g.name)+' '+g.n+'名'+(no?'（席が決まっていません）':'')+'</span><b class="'+k+'">'+esc(word[k](g))+'</b>'+(e?' '+esc(e):'')+'</button>'}).join('');}
@@ -189,8 +190,12 @@ function trouble(now){if(!API||!KEY)return 'このiPadは、まだ予約とつ�
  if(failed==='key')return '合言葉が違います。TableCheckを見てください';
  if(now-(okAt||born)>9e5)return '予約の確認ができていません。TableCheckを見てください';
  if(!okAt&&!S.res)return '';
- if(!S.res)return '今日の予約がまだ届いていません。TableCheckを見てください';
- if(!S.res.valid)return '予約の数が合いません。必ずTableCheckを見てください';return '';}
+ const h=back(now),hm5=h.getHours()+5+h.getMinutes()/60; // 朝5時から数えた時刻（深夜1時は25）
+ if(!S.res)return hm5<READ_AT[0]+.5?'':'今日の予約がまだ届いていません。TableCheckを見てください';
+ if(!S.res.valid)return '予約の数が合いません。必ずTableCheckを見てください';
+ const d=S.day.split('-').map(Number),last=READ_AT.slice(1).filter(v=>hm5>=v+.5&&hm5<22).pop();
+ if(last&&S.res.at<+new Date(d[0],d[1]-1,d[2],last)-15*6e4)return last+'時の予約が届いていません。出ているのは'+hm(S.res.at).split(' ')[1]+'の分です。TableCheckを見てください';
+ return '';}
 async function pull(){if(!API||!KEY||busy)return;busy=1;const day=S.day,c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
  try{const j=await(await fetch(API,{method:'POST',body:JSON.stringify({key:KEY,day}),signal:c.signal})).json();
   if(!j.ok){failed=j.error;}else if(j.day===S.day){failed='';okAt=Date.now();if(j.found&&(!S.res||j.at>=S.res.at)){j.guests.sort((p,q)=>p.t.padStart(5,'0')<q.t.padStart(5,'0')?-1:p.t.padStart(5,'0')>q.t.padStart(5,'0')?1:0);S.res=j;save('sb_day',S);}}
