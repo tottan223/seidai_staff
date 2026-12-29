@@ -153,7 +153,7 @@ function chart(all,now,lunch){
   const same=L.filter(y=>y.s===x.s&&y.p.some(v=>x.p.includes(v))),w=(x.e-x.s)*k/same.length,l=X(x.s)+same.indexOf(x)*w,e=extra(x.g).replace(/\n/g,' ');
   for(const q of runs){const n=q[1]-q[0]+1;o+='<button class="bk'+(n===1?' one':n>(e?3:2)?' big':'')+(nm>=x.e&&nm<1740?' past':'')+'" data-i="'+x.i+'" style="left:'+pc(l)+';width:'+pc(w)+';top:'+pc(q[0]*rh)+';height:'+pc(n*rh)+'"><b><i>'+x.g.n+'</i>'+esc(x.g.name)+(runs.length>1?'（席'+x.p.join('・')+'）':'')+'</b><span class="a '+x.k+'">'+esc(word[x.k](x.g))+(e&&n<3?'<u>'+esc(e)+'</u>':'')+'</span>'+(e&&n>2?'<span class="q">'+esc(e)+'</span>':'')+'</button>';}}
  if(nm>z[0]&&nm<z[1])o+='<div class="now" style="left:'+pc(X(nm))+'"></div>';
- return '<div class="ax"><b>席</b><div>'+ax+'</div></div><div class="rows">'+o+(L.length?'':'<p class="none">'+(lunch?'昼':'夜')+'の予約はありません</p>')+'</div>';}
+ return '<div class="ax"><b>席</b><div>'+ax+'</div></div><div class="rows">'+o+(L.length?'':'<p class="none">'+(!S.res?'予約をまだ読めていません':!S.res.valid?'TableCheckを見てください':(lunch?'昼':'夜')+'の予約はありません')+'</p>')+'</div>';}
 // 下の帯は、枠に書ききれなかった組と、席が決まっていない組だけ
 function strip(G){const cut=e=>e&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+14),I=new Set();document.querySelectorAll('#chart .bk').forEach(b=>{if(cut(b.querySelector('.a'))||cut(b.querySelector('.q')))I.add(+b.dataset.i)});
  return G.map((g,i)=>{const no=!seats(g.seat).length&&(mins(g.t)<SPLIT)===(mode==='lunch');if(!no&&!I.has(i))return '';const k=kind(g.al),e=extra(g).replace(/\n/g,' ');return '<button class="it" data-i="'+i+'"><span>'+esc(g.t)+' '+esc(g.name)+' '+g.n+'名'+(no?'（席が決まっていません）':'')+'</span><b class="'+k+'">'+esc(word[k](g))+'</b>'+(e?' '+esc(e):'')+'</button>'}).join('');}
@@ -167,7 +167,7 @@ function draw(){const now=new Date();today(now);if(mode==='lunch'&&now.getHours(
  put($('trash'),TRASH.map(([n,p,f],i)=>{const y=f(x),ok=y&&S.done.includes('t'+i);return '<button data-k="'+(y?'t'+i:'')+'" class="k'+(y?ok?' ok':'':' no')+'"><b>'+n+'</b><p>'+p+'</p><div class="s">'+(ok?'✓ 出した':y?'今夜出す':'今夜は出さない<br>'+next(f,x))+'</div></button>'}).join(''));
  put($('jobs'),JOBS.map((j,i)=>{const ok=S.done.includes('j'+i);return '<button data-k="j'+i+'" class="'+(ok?'ok':'')+'">'+(ok?'✓ ':'□ ')+j+'</button>'}).join(''));$('jobs').hidden=!JOBS.length;
  const d=S.day,N=NOTICE.filter(n=>n[0]<=d&&d<=n[1]&&(m==='close'||n[3])).map(n=>'<p'+(n[3]?' class="w"':'')+'>'+n[2]+'</p>'),t=TRASH.filter(z=>z[2](x)).map(z=>z[0]);
- put($('note'),(m==='prep'?'<p><b>'+V.length+'組 '+V.reduce((s,g)=>s+g.n,0)+'名</b>　今夜のゴミ：'+(t.join('・')||'出さない')+(R?'<small>'+hm(R.at)+' に読んだ予約</small>':'')+'</p>':'')+N.join('')||'<p>お知らせはありません</p>');
+ put($('note'),(m==='prep'?'<p>'+(R?'<b>'+V.length+'組 '+V.reduce((s,g)=>s+g.n,0)+'名</b>　':'')+'今夜のゴミ：'+(t.join('・')||'出さない')+(R?'<small>'+hm(R.at)+' に読んだ予約</small>':'')+'</p>':'')+N.join('')||'<p>お知らせはありません</p>');
  sound();more();if(!$('test').hidden&&Date.now()-Math.max(testAt,hitAt)>18e5)$('test').hidden=true;}
 // 画面に入りきらない組があるときは、必ず知らせる
 function more(){const g=$('strip'),b=$('more'),R=g.getBoundingClientRect(),n=$('prep').hidden?0:[...g.querySelectorAll('.it')].filter(e=>e.getBoundingClientRect().bottom>R.bottom+4).length;b.hidden=!n;b.style.top=(R.top-3)+'px';b.textContent='↓ 下にあと'+n+'件';}
