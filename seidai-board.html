@@ -73,7 +73,7 @@ body:not(.close) footer{min-height:50px}body:not(.close) #note{padding:8px 16px;
 <div id="call" aria-live="assertive"></div>
 <script>
 // ======== 店の決まり（変えるときはここだけ） ========
-const MSG={1:'お水',2:'お皿を下げて',3:'ドリンクの注文',4:'とりあえず来て',5:'お会計',6:'お茶',7:'おしぼり',8:'お椀を出して',9:'お帰り','+':'ガリの補充'};   // 0は取り消し
+const MSG={1:'お水',2:'お皿を下げて',3:'ドリンクの注文',4:'ガリの補充',5:'とりあえず来て',6:'お会計'};   // 0は取り消し。7〜9は使わない
 const READ_AT=[10,16];                                               // Museが予約を読む時刻。30分待っても届かなければ知らせる
 const JOBS=[];                                                      // 閉店作業の一覧（スタッフの書き出し待ち）
 const NOTICE=[ // [最初の日, 最後の日, 文, 強調]
@@ -99,7 +99,7 @@ function beep(){try{
  const go=()=>{sound();[0,.28].forEach((s,i)=>{const o=ac.createOscillator(),v=ac.createGain(),q=ac.currentTime+s;o.frequency.value=i?660:880;v.gain.setValueAtTime(.0001,q);v.gain.exponentialRampToValueAtTime(.5,q+.02);v.gain.exponentialRampToValueAtTime(.0001,q+.5);o.connect(v).connect(ac.destination);o.start(q);o.stop(q+.55);});};
  if(ac.state==='running')go();else ac.resume().then(go,sound);
 }catch(e){}}
-function num(e){if(e.key==='+'||e.code==='NumpadAdd')return'+';const m=/^(?:Numpad|Digit)(\d)$/.exec(e.code||'');if(/^\d$/.test(e.key))return+e.key;if(e.key in OFF)return OFF[e.key];return m?+m[1]:null;}
+function num(e){const m=/^(?:Numpad|Digit)(\d)$/.exec(e.code||'');if(/^\d$/.test(e.key))return+e.key;if(e.key in OFF)return OFF[e.key];return m?+m[1]:null;}
 function press(k){const now=Date.now();
  if(k===0){if(now-lastZero>600&&calls.length){calls.pop();show();}lastZero=now;return;}
  if(!MSG[k])return;const x=calls.find(z=>z.k===k);
@@ -115,7 +115,7 @@ $('snd').onclick=beep;
 // ======== テンキーの試験（回数と、前に押してからの時間） ========
 let hits=0,hitAt=0;
 function tested(e){const k=num(e),now=Date.now();hits++;$('cnt').textContent=hits;const g=hitAt?Math.round((now-hitAt)/1000):0;
- $('last').textContent=(k===null?'使わないキー':(k==='+'?'＋':k)+'：'+(k===0?'取り消し':MSG[k]))+(hitAt?'（前から '+(g>=60?Math.floor(g/60)+'分':'')+g%60+'秒）':'');hitAt=now;beep();}
+ $('last').textContent=(k===0?'0：取り消し':MSG[k]?k+'：'+MSG[k]:'使わないキー')+(hitAt?'（前から '+(g>=60?Math.floor(g/60)+'分':'')+g%60+'秒）':'');hitAt=now;beep();}
 const tz=()=>{hits=0;hitAt=0;$('cnt').textContent=0;$('last').textContent='テンキーを押してください';};
 let testAt=0;$('tst').onclick=()=>{tz();testAt=Date.now();$('test').hidden=false;beep();};$('tz').onclick=tz;$('tx').onclick=()=>$('test').hidden=true;
 
