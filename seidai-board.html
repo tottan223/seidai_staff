@@ -19,7 +19,7 @@ main{min-height:0}main>section{height:100%;display:flex;flex-direction:column;ga
 .head{display:flex;justify-content:space-between;align-items:center;min-height:62px;gap:16px}
 h2{font-size:28px;font-weight:700}h2 small{font-size:23px;font-weight:500;color:#555d63;margin-left:14px}
 .main{background:#1f4e79;color:#fff;font-size:25px;font-weight:700;border-radius:12px;padding:17px 24px;white-space:nowrap}
-#got{font-size:22px;color:#555d63;white-space:nowrap}#warn{background:#b3261e;color:#fff;border-radius:12px;padding:13px 20px;font-size:27px;font-weight:700;line-height:1.4}#dm{background:#fff7d6;border-radius:12px;padding:10px 20px;font-size:25px}
+#got{font-size:22px;color:#555d63;white-space:nowrap}#warn{background:#b3261e;color:#fff;border-radius:12px;padding:13px 20px;font-size:27px;font-weight:700;line-height:1.4}#dm small{font-size:20px;color:#6b7379}#dm{background:#fff7d6;border-radius:12px;padding:10px 20px;font-size:25px}
 #form dl{font-size:28px;line-height:1.5;display:grid;grid-template-columns:auto 1fr;gap:10px 28px}#form dt{color:#555d63;white-space:nowrap}#form dd{white-space:pre-line;font-weight:600;overflow-wrap:anywhere}#form dd.al{color:#b3261e}
 #more{position:absolute;right:28px;background:#b3261e;color:#fff;font-size:22px;font-weight:700;border-radius:10px;padding:4px 16px;transform:translateY(-100%)}
 .empty{font-size:28px;line-height:1.7;color:#555d63;border:3px dashed #b9bdbf;border-radius:16px;padding:40px;text-align:center}
@@ -64,7 +64,7 @@ body:not(.close) footer{min-height:50px}body:not(.close) #note{padding:8px 16px;
 </style></head><body>
 <header><div id="date"></div><div id="tabs"><button data-m="night">夜</button><button data-m="lunch">昼<small id="ln"></small></button><button data-m="close">片付け</button></div><div id="time"></div></header>
 <main>
- <section id="prep"><div id="warn" hidden></div><div id="dm" hidden></div><div id="chart"></div><div id="strip"></div></section><button id="more" hidden></button>
+ <section id="prep"><div id="warn" hidden></div><div id="dm"></div><div id="chart"></div><div id="strip"></div></section><button id="more" hidden></button>
  <section id="close" hidden><div class="head"><h2>今夜出すゴミ<small>夜0時までに、ゴミ置き場へ。出したら触る</small></h2></div><div id="trash"></div><div id="jobs"></div></section>
 </main>
 <footer><div id="note"></div><button id="snd">触ると音が出ます</button><button id="tst">テンキー<br>の試験</button></footer>
@@ -163,7 +163,7 @@ function draw(){const now=new Date();today(now);if(mode==='lunch'&&now.getHours(
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));$('prep').hidden=m!=='prep';$('close').hidden=m!=='close';document.body.classList.toggle('close',m==='close');
  const R=S.res,G=R?R.guests:[],w=trouble(now);
  const lun=G.filter(g=>mins(g.t)<SPLIT),now15=now.getHours()>=5&&now.getHours()<15;put($('ln'),lun.length&&now15?' '+lun.length+'組':'');const V=G.filter(g=>(mins(g.t)<SPLIT)===(mode==='lunch'));
- $('warn').hidden=!w;put($('warn'),w);$('dm').hidden=!(R&&said(R.daymemo));put($('dm'),R?'当日メモ：'+esc(R.daymemo):'');
+ $('warn').hidden=!w;put($('warn'),w);put($('dm'),'当日メモ：'+(R?esc(said(R.daymemo)):'<small>まだ読めていません</small>'));
  if(m==='prep'){put($('chart'),chart(G,now,mode==='lunch'));put($('strip'),strip(G));}
  put($('trash'),TRASH.map(([n,p,f],i)=>{const y=f(x),ok=y&&S.done.includes('t'+i);return '<button data-k="'+(y?'t'+i:'')+'" class="k'+(y?ok?' ok':'':' no')+'"><b>'+n+'</b><p>'+p+'</p><div class="s">'+(ok?'✓ 出した':y?'今夜出す':'今夜は出さない<br>'+next(f,x))+'</div></button>'}).join(''));
  put($('jobs'),JOBS.map((j,i)=>{const ok=S.done.includes('j'+i);return '<button data-k="j'+i+'" class="'+(ok?'ok':'')+'">'+(ok?'✓ ':'□ ')+j+'</button>'}).join(''));$('jobs').hidden=!JOBS.length;
