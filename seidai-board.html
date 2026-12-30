@@ -139,8 +139,13 @@ h2 small{color:#706d65}#left{color:#23221e;display:flex;align-items:center;gap:1
 .camd{height:100%}.wide.camd .in{flex:1;min-height:0}.li i{white-space:nowrap}.wn{display:grid;gap:12px;padding-bottom:6px}.wn button{display:grid;grid-template-columns:minmax(0,1fr) 120px 150px;align-items:center;gap:14px;min-height:66px;padding:6px 16px;border:2px solid #d6d3d0;border-radius:8px;background:#fff;font-size:20px;line-height:1.3;text-align:left}.wn strong{text-align:right;font-size:23px}.wn p{font-size:22px}.wc{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;padding-bottom:4px}.wc button{text-align:center;min-height:56px;border:2px solid #d6d3d0;border-radius:8px;background:#fff;font-size:23px;font-weight:700}.wc .on{background:#0077c7;border-color:#0077c7;color:#fff}
 @media(max-width:700px){.free .fr2{border-left:0}.wide .in{grid-template-columns:1fr;overflow:auto}#menu{overflow:visible}#bill{border-left:0;border-top:2px solid #d6d3d0}#menu,#menu .rw{grid-template-columns:repeat(3,minmax(0,1fr))!important}#menu>div{grid-column:span 3!important}#sk{grid-template-columns:1fr 1fr}.skc{grid-column:span 2!important}.skt{flex-wrap:wrap}.wide.sake .act{flex-wrap:wrap}}
 #tabs #ln.un{display:inline-block;margin-left:8px;padding:1px 9px;border:2px solid #e58b9a;border-radius:6px;background:#fff;color:#c9213c;font-size:17px;font-weight:700;line-height:1.3;white-space:nowrap}
+/* テストモード */
+#tmd{flex:none;font-size:16px;font-weight:700;line-height:1.25;text-align:center;color:#706d65;background:#fff;border:2px solid #d6d3d0;border-radius:8px;padding:6px 12px}
+#tbar{position:fixed;left:0;right:0;top:0;height:58px;z-index:60;background:#7a3db8;color:#fff;display:flex;align-items:center;gap:18px;padding:0 16px 0 20px;font-size:25px}#tbar span{flex:1;font-size:21px}#tbar button{background:#fff;color:#5a2592;border-radius:8px;font-size:20px;font-weight:700;padding:8px 18px;white-space:nowrap}
+body.tt{padding-top:68px!important}body.tt:after{content:"";position:fixed;inset:0;border:10px solid #7a3db8;z-index:59;pointer-events:none}body.tt .over,body.tt #call{top:58px!important}
+@media(max-width:700px){#tmd{font-size:12px;padding:4px 6px}#tbar span{display:none}#tbar{font-size:18px;gap:8px}#tbar button{font-size:15px;padding:8px 10px}#tbar b{flex:1}}
 </style></head><body>
-<header><div id="date"></div><div id="tabs"><button data-m="night">夜</button><button data-m="lunch">昼<small id="ln"></small></button><button data-m="tom">明日</button><button data-m="close">片付け</button></div><div id="time"></div></header>
+<header><div id="date"></div><div id="tabs"><button data-m="night">夜</button><button data-m="lunch">昼<small id="ln"></small></button><button data-m="tom">明日</button><button data-m="close">片付け</button></div><button id="tmd">テスト<br>モード</button><div id="time"></div></header>
 <main>
  <section id="prep"><div id="warn" hidden></div><div id="dm"></div><div id="pickbar" hidden><span></span><button>やめる</button></div><div id="chart"></div><div id="strip"></div></section><button id="more" hidden></button>
  <section id="close" hidden><div class="head"><h2>閉店チェック<small>終わったら触って、名前を選ぶ</small></h2><div id="left"></div></div><div id="jobs"></div></section>
@@ -150,8 +155,10 @@ h2 small{color:#706d65}#left{color:#23221e;display:flex;align-items:center;gap:1
 <div class="over" id="fin" hidden></div>
 <div class="over ask" id="who" hidden></div>
 <div class="over" id="test" hidden><h2>テンキーの確認<small>付け台から、1〜6と0を1回ずつ押す</small></h2><div class="two"><div id="keys"></div><div class="side"><p id="last"></p><p id="cnt"></p><div><h3>光らないとき</h3><ol><li>この画面を1回触って、もう一度押す</li><li>テンキー正面の電源スイッチを、切って入れ直す</li><li>iPadの下の変換アダプタと、小さい受信機を挿し直す</li><li>テンキーの電池（単4を1本）を替える</li></ol></div></div></div><div class="act"><button id="tz">最初からやり直す</button><button id="tx" class="main">閉じる</button></div></div>
+<div class="over ask" id="tdlg" hidden></div>
 <div id="toast" hidden></div>
 <div id="call" aria-live="assertive"></div>
+<div id="tbar" hidden><b>テストモード中</b><span>記録は残りません</span><button id="ttry">呼び出しを試す</button><button id="tend">テストを終わる</button></div>
 <script>
 // ======== 店の決まり（変えるときはここだけ） ========
 const MSG={1:'お水',2:'お皿を下げて',3:'ドリンクの注文',4:'ガリの補充',5:'とりあえず来て',6:'お会計'};   // 0は取り消し。7〜9は使わない
@@ -177,7 +184,9 @@ const other=x=>(x>=new Date(2027,0,8)?[1,3,5]:[0,3]).includes(x.getDay());
 const TRASH=[['燃えるゴミ','藤ビルの専用袋に入れる',burn],['段ボール','',burn],['不燃ゴミ','発泡スチロール・ビン・<br>缶・ペットボトル<br>藤ビルの専用袋に入れる',other]];
 
 const $=i=>document.getElementById(i),W='日月火水木金土',P=n=>String(n).padStart(2,'0');
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// テストモード中（TESTに入れ物があるとき）は、営業の中身をiPadにも記録にも書かず、入れ物にだけ書く。終わると入れ物ごと捨てる
+let TEST=null;const TK=['sb_day','sb_bills','sb_calls','sb_log','sb_key','sb_snap'];
+const load=(k,d)=>{try{return JSON.parse(TEST&&TK.includes(k)&&TEST[k]!==undefined?TEST[k]:localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{if(TEST&&TK.includes(k)){TEST[k]=JSON.stringify(v);return;}localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const dlg=(el,h)=>{const i=h.indexOf('</h2>')+5,j=h.lastIndexOf('<div class="act">');el.innerHTML='<div class="dlg" role="dialog" aria-modal="true">'+h.slice(0,i)+'<div class="in">'+h.slice(i,j)+'</div>'+h.slice(j)+'</div>'};
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 
@@ -199,7 +208,7 @@ function tone(seq){try{
 }catch(e){}}
 function num(e){const m=/^(?:Numpad|Digit)(\d)$/.exec(e.code||'');if(/^\d$/.test(e.key))return+e.key;if(e.key in OFF)return OFF[e.key];return m?+m[1]:null;}
 // 記録：押した時刻と、受けた（触った）・取り消した時刻。いまはこのiPadの中だけに残す。お客さんの情報は入れない
-function log(z,how){const L=load('sb_log',[]);L.push([z.at,z.k,how,Date.now(),z.c||1]);save('sb_log',L.slice(-5000));}
+function log(z,how){const w=Date.now();rec('call',z.at,[MSG[z.k],w,Math.round((w-z.at)/1000),how,z.c||1,z.w||0]);const L=load('sb_log',[]);L.push([z.at,z.k,how,Date.now(),z.c||1]);save('sb_log',L.slice(-5000));}
 const seen=()=>{const v=load('sb_key',null);return v&&S&&v.day===S.day?v:null};
 let prevKey=0;function alive(){prevKey=load('sb_key',{at:0}).at;save('sb_key',{at:Date.now(),day:key(night(new Date()))});chip();}
 const ago=ms=>{const m=Math.floor(ms/6e4);return m<1?Math.max(1,Math.round(ms/1000))+'秒':m<60?m+'分':Math.floor(m/60)+'時間'+(m%60?m%60+'分':'')};
@@ -208,11 +217,11 @@ let toastT;function toast(a,b){$('toast').innerHTML='<div></div><small></small>'
 function press(k){const now=Date.now();
  if(k===0){const twice=now-lastZero<=600;lastZero=now;if(twice)return;pon();
   if(calls.length){const z=calls.pop();log(z,'取り消し');show();toast('取り消しました',MSG[z.k]);}
-  else toast('テンキーはつながっています',prevKey?'前に押してから '+ago(now-prevKey):'');return;}
+  else{rec('sys',now,['テンキーのつながりを確認','']);toast('テンキーはつながっています',prevKey?'前に押してから '+ago(now-prevKey):'');}return;}
  if(!MSG[k])return;$('toast').hidden=true;const x=calls.find(z=>z.k===k);
  if(x){if(now-x.p>3000){x.r=now;x.again=0;x.c=(x.c||1)+1;beep();show(k);}x.p=now;return;}  // 連打は1件。3秒以上あけた押し直しは催促
  if(now-(lastDone[k]||0)<1500)return;
- calls.push({k,at:now,p:now,r:now,again:0,c:1});beep();show(k);}
+ calls.push({k,at:now,p:now,r:now,again:0,c:1,w:calls.length});beep();show(k);}
 function show(f){save('sb_calls',calls);const c=$('call');c.className=calls.length?'on n'+Math.min(calls.length,4):'';c.innerHTML='';if(!calls.length)return;
  c.style.setProperty('--d',-(Date.now()%1000)+'ms');void c.offsetWidth;c.classList.add('bl'); // 受けるまで1秒周期で点滅し続ける。描き直しても背景と文字の拍がずれないよう、一度外してから付け直す
  if(calls.length===1)c.style.setProperty('--fs',Math.min(330,Math.floor((innerWidth-60)/MSG[calls[0].k].length))+'px');
@@ -226,7 +235,7 @@ $('snd').onclick=beep;
 let hits=0,got=new Set(),passed=false,testAt=0;const NEED=[1,2,3,4,5,6,0];
 function keysDraw(){put($('keys'),NEED.map(k=>'<div class="'+(k?'':'z')+(got.has(k)?' on':'')+'"><b>'+k+'</b>'+(k?MSG[k]:'取り消し')+'</div>').join(''));
  const L=load('sb_log',[]).filter(z=>key(night(new Date(z[0])))===S.day);
- $('cnt').textContent='届いた回数：'+hits+'回'+(L.length?'　今日の呼び出し：'+L.length+'件':'');}
+ $('cnt').textContent='届いた回数：'+hits+'回'+(L.length?'　今日の呼び出し：'+L.length+'件':'')+(API&&KEY?'　記録：'+(OUT.q.length?'まだ送っていない分が'+OUT.q.length+'件':'すべて送信済み'):'');}
 function tested(e){const k=num(e);hits++;testAt=Date.now();const ok=k!==null&&NEED.includes(k);if(ok){alive();got.add(k);}
  passed=NEED.every(v=>got.has(v));$('last').className=passed?'good':'';
  $('last').textContent=passed?'準備できました':ok?'届きました：'+k+' '+(k?MSG[k]:'取り消し'):'使わないキーです（'+(e.key||'')+' / '+(e.code||'')+'）';keysDraw();passed?beep():pon();
@@ -252,7 +261,7 @@ const HOLD=400; // 長押しの長さ（ミリ秒）
 let ROWS=[0,1,2,3,4,5,6,7,8,9,10],LAP=[],lapT='',pick=null,D=null,dragEnd=0;
 const size=g=>Math.max(1,seats(g.seat).filter(v=>v).length||g.n),top_=()=>Math.max(...ROWS),fitS=(g,s)=>s<=0?0:Math.max(1,Math.min(s,top_()-size(g)+1));
 const span=(g,s)=>s===0?[0]:Array.from({length:size(g)},(_,i)=>s+i),nos=p=>p.map(v=>v===0?'個室':v).join('・')+(p.includes(0)?'':'番');
-function keep(){save('sb_day',S);const A=load('sb_bills',{});A[S.day]=S.bill;for(const d of Object.keys(A).sort().slice(0,-100))delete A[d];save('sb_bills',A);} // 飲み物の記録は、100日分をこのiPadに残す
+function keep(){track();save('sb_day',S);const A=load('sb_bills',{});A[S.day]=S.bill;for(const d of Object.keys(A).sort().slice(0,-100))delete A[d];save('sb_bills',A);} // 飲み物の記録は、100日分をこのiPadに残す
 function move(g,s){s=fitS(g,s);const q=seats(g.seat);if(span(g,s).join()===q.join())delete S.mv[gid(g)];else S.mv[gid(g)]={s};keep();draw();} // 重なっても断らない。重なっている間は、上の赤い帯で知らせる
 // 枠が重なっている所では、触った場所に一番近い名前の組を選ぶ
 function at(e){const L=document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest('.bk')).filter((b,i,a)=>b&&a.indexOf(b)===i),far=b=>{const q=b.querySelector('b').getBoundingClientRect();return Math.hypot(Math.max(q.left-e.clientX,0,e.clientX-q.right),Math.max(q.top-e.clientY,0,e.clientY-q.bottom))};return L.sort((a,b)=>far(a)-far(b))[0]||null;}
@@ -462,7 +471,7 @@ $('who').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
  if(d.v){pickV=d.v;$('who').classList.add('st');return who();}
  if(d.n!==undefined){const t=new Date();S.chk[pickT.id]={who:N[+d.n],at:t.getHours()+':'+P(t.getMinutes()),v:pickV};finOff=false;}
  else if(d.a==='undo'){delete S.chk[pickT.id];if(pickT.id==='osh')delete S.chk.oshb;}
- save('sb_day',S);$('who').hidden=true;draw();if(d.n!==undefined){done2();const b=jobEl(pickT.id);if(b){b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),500);}}};
+ keep();$('who').hidden=true;draw();if(d.n!==undefined){done2();const b=jobEl(pickT.id);if(b){b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),500);}}};
 $('fin').onclick=e=>{if(e.target.closest('button')){finOff=true;draw();}};
 
 // ======== 当日メモ：TableCheckの「ホーム」のスクショから、GASが読み取った文字を出す。文字を読めなかったときだけ、メモの所を切り抜いて画像で出す ========
@@ -499,7 +508,7 @@ const readAt=(t,now)=>{const d=new Date(t);return(key(d)===key(now)?'':(d.getMon
 let failed='',busy=0;const born=Date.now();
 // 点検（GAS側）：1つでも合わなければ、赤い帯で知らせる
 const ngText=(R,p)=>R.check&&R.check.ng.length?p+'予約が合っていないかもしれません。TableCheckを見てください':'';
-function trouble(now){if(!API||!KEY)return 'このiPadは、まだ予約とつながっていません。TableCheckを見てください';
+function trouble(now){if(TEST)return '';if(!API||!KEY)return 'このiPadは、まだ予約とつながっていません。TableCheckを見てください';
  if(failed==='key')return '合言葉が違います。TableCheckを見てください';
  if(now-(okAt||born)>9e5)return '予約の確認ができていません。TableCheckを見てください';
  if(!okAt&&!S.res)return '';
@@ -513,9 +522,49 @@ function trouble(now){if(!API||!KEY)return 'このiPadは、まだ予約とつ�
 function tomTrouble(now){const w=trouble(now);if(/つながって|合言葉|確認ができて/.test(w))return w;if(!S.tom)return '';if(!S.tom.valid)return '明日の予約を正しく読めていません。必ずTableCheckを見てください';const bad=ngText(S.tom,'明日の');if(bad)return bad;return w&&S.res&&S.tom.at<=S.res.at?'新しい予約が届いていません。出ているのは'+hm(S.tom.at)+'の分です。TableCheckを見てください':'';}
 const ask=(day,signal)=>fetch(API,{method:'POST',body:JSON.stringify({key:KEY,day}),signal}).then(r=>r.json()),byTime=j=>{j.guests.sort((p,q)=>p.t.padStart(5,'0')<q.t.padStart(5,'0')?-1:p.t.padStart(5,'0')>q.t.padStart(5,'0')?1:0);return j};
 // スタッフの名前。読めないときは、前に読んだ名前をそのまま使う
+// ======== 記録：押した・受けた・頼んだ・会計した・だれが片付けた、をスプレッドシート「鮨せい大_iPadボード記録」にためる ========
+// お客さんの名前・アレルギーは送らない。予約番号だけを送る。いったんiPadにため、1分ごとに裏でまとめて送る。送れなかった分は残して次に送る
+// つながっていない端末（合言葉のないリンクで開いたとき）は、ためも送りもしない
+let OUT=load('sb_out',null)||{dev:Math.random().toString(36).slice(2,10).padEnd(8,'0'),n:0,q:[]},SN=load('sb_snap',null),sending=0,sentAt=load('sb_sent',0);
+function rec(t,at,v){if(!API||!KEY||TEST)return;OUT.n++;OUT.q.push({n:OUT.n,t,at,day:key(night(new Date(at))),v});if(OUT.q.length>4000)OUT.q.splice(0,OUT.q.length-4000);save('sb_out',OUT);return OUT.n;}
+const cp=o=>JSON.parse(JSON.stringify(o)),who4=k=>{const g=(S.res?S.res.guests:[]).find(g=>gid(g)===k);if(!g)return['',S.bill[k]?'予約から消えた組':'','','',''];const m=S.mv[k];return[mins(g.t)<SPLIT?'昼':'夜',g.id||'番号なし',g.t,g.n,m?nos(span(g,m.s)):seats(g.seat).length?nos(seats(g.seat)):'未定'];};
+function kindOf(n){if(isSk(n))return'日本酒';const c=DRINK.find(([,...a])=>a.some(x=>x[0]===n));return c?c[0]:'その他';}
+const vol=n=>{const m=n.match(/^(.*) (グラス|1合)$/);return m?[m[1],m[2]]:[n,''];},XK={w:'ボトルワイン',b:'ボトル（値段は後から）'};
+// 前に見た状態と比べて、変わった分だけを1行ずつ残す。どの画面から直しても漏れないように、押す所ごとではなくここで比べる
+function track(){if(!API||!KEY||TEST)return;for(const b of Object.values(S.bill))for(const x of b.x||[])if(!x.u)x.u=Math.random().toString(36).slice(2,9);
+ const now=Date.now(),N={day:S.day,b:cp(S.bill),c:cp(S.chk),m:cp(S.mv),s:SN&&SN.day===S.day&&SN.s||{}};if(!SN){SN=N;save('sb_snap',SN);return;}
+ const O=SN.day===S.day?SN:{b:{},c:{},m:{}};
+ // 入れた行の番号を覚えておき、消したときは「どの行を、何秒後に消したか」を付ける。入れた行は書き換えないので、間違えて入れて消した流れがそのまま残る
+ const add=(z,n)=>{(N.s[z]=N.s[z]||[]).push([n,now]);},back=z=>{const x=(N.s[z]||[]).pop();return x?[OUT.dev+'-'+x[0],Math.round((now-x[1])/1000)]:['',''];};
+ for(const k in N.b){const a=N.b[k],o=O.b[k]||{d:{}},w=who4(k),put1=(z,c,kd,n,v,q,p,y)=>{let u=['',''];for(let i=q;i<0;i++)u=back(z);const id=rec('drink',now,[c,kd,n,v,q,p===null?'':p,y===null?'':y,...w,...u]);for(let i=0;i<q;i++)add(z,id);};
+  for(const n of new Set([...Object.keys(o.d||{}),...Object.keys(a.d)])){const q=(a.d[n]||0)-((o.d||{})[n]||0);if(q){const p=PRICE[n]??null;put1('d|'+k+'|'+n,q>0?'注文':'取り消し',kindOf(n),...vol(n),q,p,p===null?null:p*q);}}
+  const X=a.x||[],Y=o.x||[];for(const u of new Set([...Y,...X].map(x=>x.u))){const x=X.find(x=>x.u===u),y=Y.find(x=>x.u===u),z=x||y,kd=XK[z.k]||'自由入力',nm=z.n||'その他',q=(x?x.c:0)-(y?y.c:0);
+   if(x&&y&&(x.n!==y.n||x.p!==y.p))put1('','直し',kd,nm,'',0,x.p,((x.p||0)-(y.p||0))*y.c);if(q)put1('x|'+k+'|'+u,q>0?'注文':'取り消し',kd,nm,'',q,z.p,z.p===null?null:z.p*q);}
+  if(o.c)for(const n of new Set([...Object.keys(o.c),...Object.keys(a.c)]))if((o.c[n]||0)!==(a.c[n]||0))rec('sys',now,['コースの数を変えた',w[1]+'　'+n+'　'+(o.c[n]||0)+'→'+(a.c[n]||0)]);
+  const g=S.res&&S.res.guests.find(g=>gid(g)===k),T=b=>[g?sumC(b,g):'',sumD(b),(g?sumC(b,g):0)+sumD(b),noP(b)],z='p|'+k;
+  if(a.paid&&!o.paid)add(z,rec('pay',now,['会計済み',...T(a),...w,'','']));else if(!a.paid&&o.paid)rec('pay',now,['会計済みの取り消し',...T(a),...w,...back(z)]);
+  else if(a.paid&&T(a).join()!==T({c:{},d:{},...o}).join())rec('pay',now,['会計済みの後の変更',...T(a),...w,'','']);}
+ for(const k of new Set([...Object.keys(O.c),...Object.keys(N.c)])){const a=N.c[k],o=O.c[k];if(JSON.stringify(a)===JSON.stringify(o))continue;const z=a||o,nm=(tasks(night(new Date())).find(t=>t.id===k)||{n:z.nm||{oshb:'おしぼりを注文する'}[k]||k}).n;if(a&&o)rec('close',now,['取り消し',nm,o.who,o.v||'',...back('c|'+k)]);if(a)add('c|'+k,rec('close',now,['済み',nm,a.who,a.v||'','','']));else rec('close',now,['取り消し',nm,o.who,o.v||'',...back('c|'+k)]);}
+ for(const k of new Set([...Object.keys(O.m),...Object.keys(N.m)])){const a=N.m[k],o=O.m[k];if(JSON.stringify(a)===JSON.stringify(o))continue;const g=S.res&&S.res.guests.find(g=>gid(g)===k);if(!g)continue;const at=m=>m?nos(span(g,m.s)):seats(g.seat).length?nos(seats(g.seat)):'未定';rec('seat',now,[at(o),at(a),...who4(k).slice(0,4)]);}
+ SN=N;save('sb_snap',SN);}
+async function send(){if(!API||!KEY||sending||!OUT.q.length||D||!navigator.onLine)return;sending=1;const c=new AbortController(),t=setTimeout(()=>c.abort(),40000);
+ try{const j=await fetch(API,{method:'POST',signal:c.signal,body:JSON.stringify({key:KEY,want:'log',dev:OUT.dev,ev:OUT.q.slice(0,200)})}).then(r=>r.json());
+  if(j.ok&&Number.isInteger(j.n)){OUT.q=OUT.q.filter(e=>e.n>j.n);save('sb_out',OUT);sentAt=Date.now();save('sb_sent',sentAt);}}catch(e){}
+ clearTimeout(t);sending=0;}
+// ======== テストモード：説明や練習のとき。動きは同じで、終わると始める前に戻る。10分触らなければ自分で終わる（営業中に切り忘れないように） ========
+let testTouch=0,tryN=0;for(const n of['pointerdown','keydown'])addEventListener(n,()=>{testTouch=Date.now();},true);
+const tclose=()=>{pickEnd();D=null;camStop();$('form').hidden=$('who').hidden=$('fin').hidden=$('test').hidden=$('tdlg').hidden=$('toast').hidden=true;finOff=false;blur0();},blur0=()=>{const a=document.activeElement;if(a&&a.blur)a.blur();};
+function testOn(){if(TEST||calls.length)return;tclose();save('sb_day',S);TEST={};testTouch=Date.now();S=cp(S);
+ if(!S.res||!S.res.valid||!S.res.guests.length)S.res={ok:true,found:true,valid:true,day:S.day,at:Date.now(),check:null,daymemo:'',guests:[{id:'TEST1',t:'18:00',e:'',name:'見本 一郎',n:2,seat:'1, 2',via:'',al:'なし',req:'',memo:''},{id:'TEST2',t:'19:00',e:'',name:'見本 花子',n:3,seat:'5, 6, 7',via:'',al:'えび',req:'',memo:''}]};
+ document.body.classList.add('tt');$('tbar').hidden=false;$('tmd').hidden=true;$('chart')._h='';draw();dks();}
+function testOff(auto){if(!TEST)return;tclose();TEST=null;S=load('sb_day',null);calls=load('sb_calls',[]);lastDone={};prevKey=load('sb_key',{at:0}).at;document.body.classList.remove('tt');$('tbar').hidden=true;$('tmd').hidden=false;$('chart')._h='';show();draw();dks();pull();toast('テストを終わりました',auto?'10分触らなかったので、自動で終わりました':'テストで入れたものは消えました');}
+$('tmd').onclick=()=>{dlg($('tdlg'),'<h2>テストモードにしますか？</h2><p class="q">説明や練習のときに使います。動きは本番と同じです。<br>テスト中に入れた飲み物・会計・チェック・呼び出しは、<strong style="font-size:inherit">どこにも残りません</strong>。<br>終わると、始める前の画面に戻ります。</p><div class="act"><button data-t="0">やめる</button><button class="main" data-t="1">テストを始める</button></div>');$('tdlg').hidden=false;};
+$('tdlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('tdlg').hidden=true;if(b.dataset.t==='1')testOn();};
+$('tend').onclick=()=>testOff();$('ttry').onclick=()=>{$('test').hidden=true;press(tryN++%6+1);};
+setInterval(()=>{if(TEST&&Date.now()-testTouch>6e5)testOff(1);},5000);
 let staffAt=0;async function staff(){if(!API||!KEY||Date.now()-staffAt<36e5)return;try{const j=await fetch(API,{method:'POST',body:JSON.stringify({key:KEY,want:'staff'})}).then(r=>r.json());if(j.ok&&Array.isArray(j.names)&&j.names.length){staffAt=Date.now();save('sb_staff',j.names.map(String));}}catch(e){}}
-async function pull(){staff();pullWines();pullSake();if(!API||!KEY||busy)return;busy=1;const day=S.day,tday=key(nextDay()),c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
- try{const[j,k]=await Promise.all([ask(day,c.signal),ask(tday,c.signal).catch(()=>null)]);
+async function pull(){staff();pullWines();pullSake();if(!API||!KEY||busy||TEST)return;busy=1;const day=S.day,tday=key(nextDay()),c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+ try{const[j,k]=await Promise.all([ask(day,c.signal),ask(tday,c.signal).catch(()=>null)]);if(TEST){clearTimeout(t);busy=0;return;}
   if(!j.ok){failed=j.error;}else if(j.day===S.day){failed='';okAt=Date.now();if(j.found&&(!S.res||j.at>=S.res.at)){S.res=byTime(j);save('sb_day',S);}
    if(k&&k.ok&&k.found&&k.day===key(nextDay())&&(!S.tom||k.at>=S.tom.at)){S.tom=byTime(k);save('sb_day',S);}}
  }catch(e){failed='net'}clearTimeout(t);busy=0;draw();pullMemo();}
@@ -523,5 +572,5 @@ $('prep').onclick=e=>{const v=e.target.closest('[data-memo]');if(v){const z=M[v.
 
 async function awake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
 awake();document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();draw();}});addEventListener('pointerdown',()=>{if(!ac||ac.state!=='running')pon();awake();},true);
-sakeSet(load('sb_sake',null));draw();if(calls.length)show();setInterval(draw,5000);setInterval(sakeIn,5000);pull();setInterval(pull,18e4);
+sakeSet(load('sb_sake',null));draw();track();rec('sys',Date.now(),['ボードを開いた','']);setInterval(send,6e4);setTimeout(send,15e3);if(calls.length)show();setInterval(draw,5000);setInterval(sakeIn,5000);pull();setInterval(pull,18e4);
 </script></body></html>
