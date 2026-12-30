@@ -29,6 +29,7 @@ h2{font-size:28px;font-weight:700}h2 small{font-size:23px;font-weight:500;color:
 #jobs .ok{background:#dcebdf;border-color:#2e6b3e}#jobs .ok *{color:#2e6b3e}
 #date{display:flex;align-items:center;gap:12px}#date small{font-size:19px;font-weight:600;line-height:1.25;color:#555d63}
 body.tom:not(.close) header{gap:10px}body.tom:not(.close) #date{font-size:28px;gap:9px}body.tom:not(.close) #date small{font-size:17px}body.tom:not(.close) #tabs{gap:2px}body.tom:not(.close) #tabs button{padding:9px 12px;font-size:22px}body.tom:not(.close) #time{min-width:0}
+#jobs.many{gap:6px;grid-auto-rows:minmax(54px,1fr)}#jobs.many button{padding:0 18px;font-size:25px;line-height:1.15}#jobs.many small{font-size:17px}#jobs.many i{font-size:28px}#jobs.many em{font-size:18px;line-height:1.15}
 #left{font-size:30px;font-weight:700;color:#1f4e79;white-space:nowrap}
 #close{gap:8px!important}#close .head{min-height:44px}#who{justify-content:flex-start;gap:34px}#who .act{margin-top:auto}#who h2{font-size:38px}#who .c button{font-size:34px;padding:22px 34px;min-width:200px}
 #fin{align-items:center;text-align:center;justify-content:center;gap:30px;background:#e6efe8;z-index:4}#fin h1{font-size:84px;color:#2e6b3e}#fin p{font-size:30px;line-height:1.6}#fin .act button{background:#fff}
@@ -82,7 +83,7 @@ body.tom #date{color:#8a4b00}body.tom #chart .ax{background:#a5763a}body:not(.cl
 // ======== 店の決まり（変えるときはここだけ） ========
 const MSG={1:'お水',2:'お皿を下げて',3:'ドリンクの注文',4:'ガリの補充',5:'とりあえず来て',6:'お会計'};   // 0は取り消し。7〜9は使わない
 const READ_AT=[9,15];                                               // Museが予約を読む時刻。30分待っても届かなければ知らせる
-const JOBS=[['fire','炭台のガスの元栓を閉める','炭台の下にあります']];                              // 閉店作業（おしぼりとゴミのほか）。[変えない記号, 作業, 説明]
+const JOBS=[['sumi','炭を火消し壺に入れる'],['fire','炭台のガスの元栓を閉める','炭台の下にあります'],['gas2','厨房のガスの元栓を閉める','火が消えているかも見る']];                              // 閉店作業（おしぼりとゴミのほか）。[変えない記号, 作業, 説明]
 const MAYBE=['2026-12-31','2027-01-03'];                               // この間の夜だけ、ゴミに「今夜は回収なし」を選べる（休みの日が未確認のため）
 const NOTICE=[ // [最初の日, 最後の日, 文, 強調]
  ['2027-01-04','2027-01-07','1月8日（金）の夜から、不燃ゴミを出す日が 月・水・金 に変わります。',0],
@@ -175,7 +176,7 @@ function draw(){const now=new Date();today(now);if(mode==='lunch'&&now.getHours(
  $('warn').hidden=!w;put($('warn'),w);put($('dm'),(tm?'明日のメモ：':'当日メモ：')+(R?esc(said(R.daymemo)):'<small>まだ読めていません</small>'));
  if(m==='prep'){put($('chart'),chart(G,now,lunchNow()));put($('strip'),strip(G));}
  const T=tasks(x),rest=T.filter(t=>!S.chk[t.id]).length;put($('left'),rest?'あと'+rest+'つ':'すべて完了');
- put($('jobs'),T.map(t=>{const c=S.chk[t.id];return '<button data-k="'+t.id+'" class="'+(c?'ok':'')+'"><i>'+(c?'✓':'□')+'</i><span>'+t.n+(t.p?'<small>'+t.p+'</small>':'')+'</span>'+(c?'<em>'+(c.v?c.v+'<br>':'')+esc(c.who)+' '+c.at+'</em>':'')+'</button>'}).join(''));
+ $('jobs').classList.toggle('many',T.length>6);put($('jobs'),T.map(t=>{const c=S.chk[t.id];return '<button data-k="'+t.id+'" class="'+(c?'ok':'')+'"><i>'+(c?'✓':'□')+'</i><span>'+t.n+(t.p?'<small>'+t.p+'</small>':'')+'</span>'+(c?'<em>'+(c.v?c.v+'<br>':'')+esc(c.who)+' '+c.at+'</em>':'')+'</button>'}).join(''));
  $('fin').hidden=!(m==='close'&&!rest&&!finOff);if(!$('fin').hidden)put($('fin'),'<h1>閉店お疲れ様でした</h1><p>'+T.length+'個すべて終わりました<br>'+[...new Set(T.map(t=>S.chk[t.id].who))].map(esc).join('・')+'</p><div class="act"><button>一覧に戻る</button></div>');
  const d=S.day,N=NOTICE.filter(n=>n[0]<=d&&d<=n[1]&&(m==='close'||n[3])).map(n=>'<p'+(n[3]?' class="w"':'')+'>'+n[2]+'</p>'),t=TRASH.filter(z=>z[2](x)).map(z=>z[0]);
  put($('note'),(m==='prep'?'<p>'+(R?'<b>'+V.length+'組 '+V.reduce((s,g)=>s+g.n,0)+'名</b>　':'')+'今夜のゴミ：'+(t.join('・')||'出さない')+'</p>':'')+N.join('')||'<p>お知らせはありません</p>');
