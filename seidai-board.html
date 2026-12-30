@@ -305,33 +305,45 @@ function near(a,b,k){if(Math.abs(a.length-b.length)>k)return false;let p=Array.f
 function wmatch(text){const T=[...new Set(wtok(text))],J=T.join(''),Y=[...new Set((text.match(/(?<!\d)(19[5-9]\d|20[0-4]\d)(?!\d)/g)||[]))],W=WN.map(w=>({w,t:[...new Set([...wtok(w.n),...wtok(w.d)])],d:[...new Set(wtok(w.d))]})),df={};W.forEach(x=>x.t.forEach(t=>df[t]=(df[t]||0)+1));
  const has=t=>T.includes(t)||(t.length>=6&&J.includes(t))||(t.length>=5&&T.some(u=>u.length>=4&&near(t,u,t.length>=8?2:1))),idf=t=>Math.log(1+W.length/df[t]);
  return{years:Y,list:W.map(({w,t,d})=>{const h=t.filter(has),a=h.reduce((s,x)=>s+idf(x),0),b=t.reduce((s,x)=>s+idf(x),0);const pa=d.filter(has).reduce((s,x)=>s+idf(x),0),pb=d.reduce((s,x)=>s+idf(x),0);let k=(b?a/b:0)*.5+(pb?pa/pb:0)*.5;if(Y.length&&/^\d{4}$/.test(w.y))k+=Y.includes(w.y)?.12:-.12;return{w,k,a,h:h.length};}).filter(x=>x.h>0&&x.k>.3&&x.a>2).sort((a,b)=>b.k-a.k).slice(0,4)};}
-function camStop(){if(!cam)return;clearInterval(cam.t);if(cam.s)cam.s.getTracks().forEach(t=>t.stop());cam=null;}
+function camStop(){if(!cam)return;clearInterval(cam.t);if(cam.s)cam.s.getTracks().forEach(t=>t.stop());if(cam.v)cam.v.srcObject=null;cam=null;try{navigator.audioSession.type='playback'}catch(e){}}
+// 映像が使えないとき：iPadの標準のカメラで1枚撮って読む
+function camFile(){camStop();const f=document.createElement('input');f.type='file';f.accept='image/*';f.setAttribute('capture','user');f.style.display='none';f.id='cfile';f.onchange=()=>{const x=f.files[0];f.remove();if(!x)return;camSay('読み取っています…');const u=URL.createObjectURL(x),im=new Image();im.onload=async()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const j=await camSend(c);if(tab!=='cam'||$('form').hidden)return;const R=j&&j.ok?wmatch(j.text||''):null;if(R&&R.list.length){wres=R;tab='wine';done2();wineDraw();}else{camSay(R?'リストにある銘柄が見つかりません。もう一度撮るか、「一覧から選ぶ」を使ってください':'通信できませんでした。もう一度撮ってください');camPhoto();}};im.onerror=()=>camSay('写真を開けませんでした');im.src=u;};$('cfile')&&$('cfile').remove();document.body.append(f);f.click();}
+const camSend=c=>fetch(API,{method:'POST',body:JSON.stringify({key:KEY,want:'label',img:c.toDataURL('image/jpeg',.88)})}).then(r=>r.json()).catch(()=>null);
 function camFoot(x){return '<div class="act"><button class="l" data-a="bill">やめる</button>'+(x||'')+'<button data-wl="1">一覧から選ぶ</button><button data-btl="1">ボトル（大将が確認）</button></div>';}
-async function camDraw(){camStop();pullWines();dlg($('form'),'<h2>ラベルを読み取る<small>ベータ版。ラベルを枠に合わせて、止めてください</small></h2><div class="cv"><video playsinline muted autoplay></video><i></i></div><p id="cs">カメラを準備しています…</p>'+camFoot('<button data-shot="1">今すぐ撮る</button>'));$('form').firstChild.classList.add('wide','camd');
- const me=cam={t:0,s:null,busy:0,tries:0,ok:0,prev:null,best:null,at:Date.now()};
- try{const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080}}});if(cam!==me){st.getTracks().forEach(t=>t.stop());return;}
-  me.s=st;const v=$('form').querySelector('video');me.v=v;v.srcObject=st;await v.play().catch(()=>{});if(cam===me){camSay('ラベルを枠に合わせてください');me.t=setInterval(camTick,140);}}
- catch(e){if(cam===me){camStop();camSay(e&&e.name==='NotAllowedError'?'カメラの許可がありません。「許可」を押してから、もう一度開いてください':'カメラを使えません。「一覧から選ぶ」か「ボトル」を使ってください');}}}
+async function camDraw(){camStop();pullWines();dlg($('form'),'<h2>ラベルを読み取る<small>ベータ版。ラベルを枠に合わせて、止めてください</small></h2><div class="cv"><video playsinline muted autoplay></video><i></i></div><p id="cs">カメラの許可を待っています…</p>'+camFoot('<button id="cph" data-photo="1" hidden>写真を撮って読む</button>'+'<button data-shot="1">今すぐ撮る</button>'));$('form').firstChild.classList.add('wide','camd');
+ const me=cam={t:0,s:null,busy:0,tries:0,ok:0,prev:null,best:null,at:Date.now(),v:$('form').querySelector('video')};
+ // iPadのSafariでは、音の設定が「再生」のままだと映像が止まることがあるので、カメラの間だけ自動に戻す
+ try{navigator.audioSession.type='auto'}catch(e){}
+ const slow=setTimeout(()=>{if(cam===me&&!me.s){camSay('カメラが始まりません（1）。「写真を撮って読む」を使ってください');camPhoto();}},9000);
+ const get=v=>navigator.mediaDevices.getUserMedia({audio:false,video:v});let st;
+ try{try{st=await get({facingMode:'user',width:{ideal:1920},height:{ideal:1080}});}catch(e){if(e&&e.name==='NotAllowedError')throw e;st=await get(true);}}
+ catch(e){clearTimeout(slow);if(cam===me){camStop();camSay(e&&e.name==='NotAllowedError'?'カメラの許可がありません。「許可」を押してから、もう一度開いてください':'カメラを使えません（'+(e&&e.name||'不明')+'）。「写真を撮って読む」を使ってください');camPhoto();}return;}
+ clearTimeout(slow);if(cam!==me){st.getTracks().forEach(t=>t.stop());return;}
+ // 再生が始まるのは待たない（待つと止まったままになることがある）。映像が来たかは camTick で見る
+ me.s=st;me.at=me.t0=Date.now();const v=me.v;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=st;camPlay(me);camSay('映像を待っています…');me.t=setInterval(camTick,140);}
+const camPlay=m=>{try{const p=m.v.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}};
+const camPhoto=()=>{const b=$('cph');if(b)b.hidden=false;};
 const camSay=t=>{const c=$('cs');if(c)c.textContent=t;};
 // 枠の中だけを切り出す（縦長。映像の高さの94%、幅は高さの80%まで）
 function camCut(w){const v=cam.v,h=v.videoHeight*.94,cw=Math.min(v.videoWidth*.9,h*.8),c=document.createElement('canvas'),k=Math.min(1,w/cw);c.width=Math.round(cw*k);c.height=Math.round(h*k);c.getContext('2d',{willReadFrequently:true}).drawImage(v,(v.videoWidth-cw)/2,(v.videoHeight-h)/2,cw,h,0,0,c.width,c.height);return c;}
-function camTick(){const m=cam;if(!m)return;if($('form').hidden||tab!=='cam'||document.hidden){camStop();return;}if(m.busy||!m.v.videoWidth)return;
+function camTick(){const m=cam;if(!m)return;if($('form').hidden||tab!=='cam'||document.hidden){camStop();return;}if(m.busy)return;
+ if(!m.v.videoWidth||m.v.readyState<2){const w=Date.now()-m.t0;if(w>2500&&!m.re){m.re=1;m.v.srcObject=null;m.v.srcObject=m.s;camPlay(m);}if(w>7000&&!m.no){m.no=1;const k=m.s.getVideoTracks()[0];camSay('映像が出ません（2'+(m.v.paused?'・停止':'')+(k&&k.muted?'・無信号':'')+'）。「写真を撮って読む」を使ってください');camPhoto();}return;}
+ if(!m.live){m.live=1;m.at=Date.now();$('cph').hidden=true;camSay('ラベルを枠に合わせてください');}
  const c=camCut(200),w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,g=new Float32Array(w*h);let mean=0;for(let i=0;i<g.length;i++){g[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;mean+=g[i];}mean/=g.length;
  let e=0,e2=0,n=0;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];e+=l;e2+=l*l;n++;}const sharp=e2/n-(e/n)**2;let mv=99;if(m.prev&&m.prev.length===g.length){mv=0;for(let i=0;i<g.length;i++)mv+=Math.abs(g[i]-m.prev[i]);mv/=g.length;}m.prev=g;m.last={sharp,mv,mean};
  if(mean<28){m.ok=0;camSay('暗くて読めません。明るい所に向けてください');return;}
  if(mv>7){m.ok=0;camSay('そのまま止めてください');return;}
  // くっきりして止まっていれば撮る。基準に届かなくても、4秒たったら一度は試す
  if(sharp>120)m.ok++;else m.ok=0;const wait=Date.now()-m.at;if(m.ok>=3||(wait>4000&&sharp>35&&mv<5))camShot();else if(sharp<=120)camSay('ピントを合わせています。少し離すと合いやすくなります');}
-async function camShot(){const m=cam;if(!m||m.busy||!m.v||!m.v.videoWidth)return;m.busy=1;m.tries++;camSay('読み取っています…（'+m.tries+'回目）');ko();let j=null;
- try{j=await fetch(API,{method:'POST',body:JSON.stringify({key:KEY,want:'label',img:camCut(1300).toDataURL('image/jpeg',.88)})}).then(r=>r.json());}catch(e){}
+async function camShot(){const m=cam;if(!m||m.busy||!m.v||!m.v.videoWidth)return;m.busy=1;m.tries++;camSay('読み取っています…（'+m.tries+'回目）');ko();const j=await camSend(camCut(1300));
  if(cam!==m)return;if(j&&j.ok){const R=wmatch(j.text||'');if(R.list.length){camStop();wres=R;tab='wine';done2();wineDraw();return;}}
- if(m.tries>=6){camStop();camSay('読み取れませんでした。「一覧から選ぶ」か「ボトル（大将が確認）」を使ってください');const b=$('form').querySelector('[data-shot]');if(b){b.textContent='もう一度';b.dataset.again=1;}return;}
+ if(m.tries>=6){camStop();camSay('読み取れませんでした。「一覧から選ぶ」か「ボトル（大将が確認）」を使ってください');const b=$('form').querySelector('[data-shot]');if(b){b.textContent='もう一度';b.dataset.again=1;}camPhoto();return;}
  camSay(j&&j.ok?'リストにある銘柄が見つかりません。角度か距離を変えてください':'通信できませんでした。もう一度試します');m.ok=0;m.at=Date.now()+1200;setTimeout(()=>{m.busy=0;},1200);}
 let wres=null;
 function wineDraw(){pullWines();const R=wres,C=[['red','赤'],['white','白'],['sparkling','泡']];
  dlg($('form'),R?'<h2>どのボトルですか？<small>ラベルと見比べて選んでください'+(R.years.length?'（読めた年：'+R.years.join('・')+'）':'（年は読めていません）')+'</small></h2><div class="wn">'+R.list.map(x=>wbtn(x.w)).join('')+'</div>'+camFoot('<button data-cam="1">読み取り直す</button>')
   :'<h2>ボトルを選ぶ<small>在庫ありのボトル</small></h2><div class="wc">'+C.map(([k,n])=>'<button data-wc="'+k+'"'+(k===wcat?' class="on"':'')+'>'+n+'</button>').join('')+'</div><div class="wn">'+(WN.filter(w=>w.c===wcat).sort((a,b)=>a.n.localeCompare(b.n)||(a.y>b.y?1:-1)).map(wbtn).join('')||'<p>ワインリストを読んでいます…</p>')+'</div><div class="act"><button class="l" data-a="bill">やめる</button><button data-cam="1">ラベルを読み取る</button><button data-btl="1">ボトル（大将が確認）</button></div>');$('form').firstChild.classList.add('wide','wine');}
-function wineTap(d){if(d.w!==undefined){const w=WN[+d.w];addX(wl(w),w.p,'w');}else if(d.btl)addX('ボトル',null,'b');else if(d.wl){camStop();wres=null;tab='wine';wineDraw();return;}else if(d.wc){wcat=d.wc;wineDraw();return;}else if(d.cam||d.again){wres=null;tab='cam';camDraw();return;}else if(d.shot){camShot();return;}else return;camStop();wres=null;tab='bill';formDraw();}
+function wineTap(d){if(d.w!==undefined){const w=WN[+d.w];addX(wl(w),w.p,'w');}else if(d.btl)addX('ボトル',null,'b');else if(d.wl){camStop();wres=null;tab='wine';wineDraw();return;}else if(d.wc){wcat=d.wc;wineDraw();return;}else if(d.cam||d.again){wres=null;tab='cam';camDraw();return;}else if(d.shot){camShot();return;}else if(d.photo){camFile();return;}else return;camStop();wres=null;tab='bill';formDraw();}
 // 予約が取り消されて消えた組に、飲み物の記録が残っているとき
 const orphan=()=>S.res&&S.res.valid?Object.entries(S.bill).filter(([k,b])=>!b.paid&&(sumD(b)||noP(b))&&!S.res.guests.some(g=>gid(g)===k)).map(([,b])=>b.nm+'様（飲み物 '+yen(sumD(b))+'）'):[];
 // ======== チャート：横が時間、縦が席 ========
