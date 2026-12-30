@@ -74,7 +74,7 @@ header{background:#fff;border-bottom:1px solid #d6d3d0;margin:-20px -28px 0;padd
 .main,.act .main{background:#0077c7;border-radius:8px}
 .act button{background:#fff;border:2px solid #d6d3d0;border-radius:8px}.act .main{border-color:#0077c7}.act .del{color:#d01950}
 #warn{background:#c9213c;border-radius:8px;position:relative;padding-left:66px}#warn::before{content:'';position:absolute;left:18px;top:14px;width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.5L19.3 18H.7z' fill='white'/%3E%3Cpath d='M10 7v5M10 14v2' stroke='%23c9213c' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
-#dm{background:#fff;border-radius:8px;box-shadow:0 0 4px rgba(3,3,2,.15);border-left:8px solid #ffcc17}#dm small{color:#706d65}
+#dm{background:#fff;border-radius:8px;box-shadow:0 0 4px rgba(3,3,2,.15);border-left:8px solid #ffcc17}#dm small{color:#706d65}#dm{display:flex;align-items:center;gap:16px}#dm>span{flex:none}#dm img{display:block;min-width:0;max-width:100%;max-height:118px;object-fit:contain;object-position:left center}#dm button{flex:none;margin-left:auto;font:inherit;font-size:20px;color:#0068ae;background:#fff;border:2px solid #0077c7;border-radius:8px;padding:6px 14px}#form img{width:100%}
 #chart{border-color:#d6d3d0;border-radius:8px;overflow:hidden}#chart .ax{background:#edebe8;color:#23221e}body.tom #chart .ax{background:#f7e3c8}body.tom #date{color:#8a4b00}
 .rl,.vl{border-color:#e4e1dd}.vl.h{border-color:#edebe8}.rl b{background:#f8f7f6;color:#23221e}
 .bk{background:#e3f1fa;border-left-color:#0077c7;border-radius:6px}.bk i{color:#0068ae}.bk.al{background:#fdeaf0;border-left-color:#e01e5a}.bk.al i{color:#c9213c}
@@ -199,7 +199,7 @@ function today(now){const d=key(night(now));if(!S||S.day!==d||!('res' in S)){S={
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.m==='tom'){if(mode==='tom')tomLunch=!tomLunch;else tomLunch=false;}mode=b.dataset.m;draw();});
 function next(f,x){for(let i=1;i<9;i++){const y=new Date(x.getFullYear(),x.getMonth(),x.getDate()+i);if(f(y))return '次は'+(i===1?'明日':W[y.getDay()]+'曜')+'の夜';}}
 // ======== チャート：横が時間、縦が席 ========
-// メールに終わりの時刻はないので、TableCheckと同じ長さで描く（昼2時間・夜2時間半）。次の組が同じ席に入るならそこまで
+// 終わりの時刻はCSVのとおりに描く。書いていないときだけ昼2時間・夜2時間半。次の組が同じ席に入るならそこまで
 const LUNCH=120,DINNER=150,SPLIT=960; // 16:00より前を昼とみなす
 const mins=t=>{const[h,m]=t.split(':').map(Number);return(h<5?h+24:h)*60+m},clock=v=>(v/60|0)%24+':'+P(v%60);
 const seats=v=>[...new Set((said(v).normalize('NFKC').match(/\d+/g)||[]).map(Number))].filter(v=>v<50).sort((a,b)=>a-b);
@@ -215,7 +215,7 @@ function tidy(L){const M=12,hit=(a,b)=>a!==b&&a.s<b.e&&b.s<a.e,run=q=>q.every((v
 const isTom=()=>mode==='tom',cur=()=>isTom()?S.tom:S.res,lunchNow=()=>isTom()?tomLunch:mode==='lunch',nextDay=()=>{const d=S.day.split('-').map(Number);return new Date(d[0],d[1]-1,d[2]+1)};
 function chart(all,now,lunch){
  const L=all.map((g,i)=>({g,i,s:mins(g.t),q:seats(g.seat),k:kind(g.al)})).filter(x=>(x.s<SPLIT)===lunch),nm=isTom()?-1:mins(now.getHours()+':'+P(now.getMinutes()));
- for(const x of L){x.e=x.s+(lunch?LUNCH:DINNER);for(const y of L)if(y.s>x.s&&y.s<x.e&&y.q.some(v=>x.q.includes(v)))x.e=y.s;}
+ for(const x of L){const e=/^\d+:\d+$/.test(x.g.e||'')?mins(x.g.e):0;x.e=e>x.s?e:x.s+(lunch?LUNCH:DINNER);for(const y of L)if(y.s>x.s&&y.s<x.e&&y.q.some(v=>x.q.includes(v)))x.e=y.s;}
  tidy(L);SEAT={};L.forEach(x=>SEAT[x.i]=x.p);
  const rows=[...new Set([0,1,2,3,4,5,6,7,8,9,10,...L.flatMap(x=>x.p)])].sort((a,b)=>a-b);
  const z=lunch?[Math.min(720,...L.map(x=>x.s)),Math.max(840,...L.map(x=>x.e))]:[Math.min(1050,...L.map(x=>x.s)),Math.max(1380,...L.map(x=>x.e))],k=100/(z[1]-z[0]),X=v=>(v-z[0])*k,rh=100/rows.length,pc=v=>v.toFixed(3)+'%';let ax='',o='';
@@ -234,7 +234,7 @@ function draw(){const now=new Date();today(now);if(mode==='lunch'&&now.getHours(
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));$('prep').hidden=m!=='prep';$('close').hidden=m!=='close';document.body.classList.toggle('close',m==='close');
  const R=cur(),G=R?R.guests:[],w=tm?tomTrouble(now):trouble(now),TL=(S.tom?S.tom.guests:[]).filter(g=>mins(g.t)<SPLIT).length;put(document.querySelector('[data-m=tom]'),'明日'+(tm?'<small> '+(tomLunch?'昼':'夜')+(TL||tomLunch?'（触ると'+(tomLunch?'夜':'昼')+(tomLunch?'':TL+'組')+'）':'')+'</small>':''));
  const lun=(S.res?S.res.guests:[]).filter(g=>mins(g.t)<SPLIT),now15=now.getHours()>=5&&now.getHours()<15;put($('ln'),lun.length&&now15?' '+lun.length+'組':'');const V=G.filter(g=>(mins(g.t)<SPLIT)===lunchNow());
- $('warn').hidden=!w;put($('warn'),w);put($('dm'),(tm?'明日のメモ：':'当日メモ：')+(R?esc(said(R.daymemo)):'<small>まだ読めていません</small>'));
+ $('warn').hidden=!w;put($('warn'),w);put($('dm'),'<span>'+(tm?'明日のメモ：':'当日メモ：')+'</span>'+memoHtml(R,now));
  if(m==='prep'){put($('chart'),chart(G,now,lunchNow()));put($('strip'),strip(G));}
  const T=tasks(x),rest=T.filter(t=>!S.chk[t.id]).length;put($('left'),'<u><b style="width:'+Math.round((T.length-rest)*100/T.length)+'%"></b></u>'+(rest?'あと'+rest+'つ':'すべて完了'));
  $('jobs').classList.toggle('many',T.length>6);put($('jobs'),T.map(t=>{const c=S.chk[t.id];return '<button data-k="'+t.id+'" class="'+(c?'ok':'')+'"><i>'+(c?'✓':'□')+'</i><span>'+t.n+(t.p?'<small>'+t.p+'</small>':'')+'</span>'+(c?'<em>'+(c.v?c.v+'<br>':'')+esc(c.who)+' '+c.at+' <span class="tg g">済み</span></em>':'')+'</button>'}).join(''));
@@ -265,7 +265,26 @@ $('who').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
  save('sb_day',S);$('who').hidden=true;draw();};
 $('fin').onclick=e=>{if(e.target.closest('button')){finOff=true;draw();}};
 
-// ======== 予約（Museのメール → GAS → このiPad）。合言葉はこのページの住所の # の後ろだけにあり、公開のコードには入れない ========
+// ======== 当日メモ：TableCheckの「ホーム」のスクショから、メモの所だけを切り抜いて、画像のまま出す（文字には起こさない） ========
+let M=load('sb_memo',{}); // 日ごとに {id, at, img:全体, cut:切り抜き, st:'text'|'none'|'odd'}
+const BOX={date:[225,90,580,145],title:[240,185,400,230],memo:[308,262,2075,560]}; // 2200×1700のスクショでの位置
+function cutMemo(src){return new Promise(ok=>{const im=new Image();im.onerror=()=>ok({st:'odd'});im.onload=()=>{
+ if(im.width!==2200||im.height!==1700)return ok({st:'odd'});
+ const c=document.createElement('canvas');c.width=2200;c.height=1700;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+ const ink=([a,b,d,e])=>{const w=d-a,p=g.getImageData(a,b,w,e-b).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let i=0;i<p.length;i+=4)if(p[i+3]>99&&p[i]+p[i+1]+p[i+2]<480){const x=i/4%w,y=i/4/w|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}return x1<0?null:[a+x0,b+y0,a+x1+1,b+y1+1]};
+ const d=ink(BOX.date),t=ink(BOX.title),m=ink(BOX.memo);
+ if(!d||!t||!m||m[3]>555)return ok({st:'odd'});           // 形が違う・下まで続いて切れているかもしれない → 全体を見てもらう
+ if(m[0]>900&&m[2]<1500&&m[3]-m[1]<45)return ok({st:'none'}); // 真ん中の「クリックして当日メモを入力」だけ＝メモなし
+ const dw=d[2]-d[0],w=Math.max(dw,m[2]-m[0])+12,h=m[3]-m[1]+12,o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,w,h);q.drawImage(c,m[0]-6,m[1]-6,w,h,0,0,w,h);ok({st:'text',cut:o.toDataURL('image/png')});};im.src=src;})}
+function memoHtml(R,now){if(!R)return '<small>まだ読めていません</small>';const v=M[R.day],z=R.memoimg,all='<button data-memo="'+R.day+'">画像を見る</button>',ng='<small style="color:#c9213c;font-weight:700">';
+ if(!z)return ng+'届いていません。TableCheckを見てください</small>';
+ if(!v||v.id!==z.id)return '<small>読んでいます…</small>'+(v?all:'');
+ const old=z.at<R.at-36e5?ng+hm(z.at)+'の分</small>':'';
+ return(v.st==='text'?'<img alt="当日メモの画像" src="'+v.cut+'">':v.st==='none'?'<small>なし</small>':ng+'「画像を見る」を押してください</small>')+old+all;}
+async function pullMemo(){for(const R of[S.res,S.tom]){const z=R&&R.memoimg;if(!z||(M[R.day]&&M[R.day].id===z.id))continue;
+  try{const j=await fetch(API,{method:'POST',body:JSON.stringify({key:KEY,day:R.day,want:'memo'})}).then(r=>r.json());if(!j.ok||!j.found||!/^data:image\/png;base64,/.test(j.img))continue;const day=R.day;M[day]={id:j.id,at:j.at,img:j.img,...await cutMemo(j.img)};}catch(e){}}
+ const keep=[S.day,key(nextDay())];for(const d in M)if(!keep.includes(d))delete M[d];save('sb_memo',M);draw();}
+// ======== 予約（MuseがドライブにいれたTableCheckのCSV → GAS → このiPad）。合言葉はこのページの住所の # の後ろだけにあり、公開のコードには入れない ========
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),said=v=>{v=String(v??'').trim();return /^(記載なし|-|ー)?$/.test(v)?'':v};
 const hm=t=>{const d=new Date(t);return d.getMonth()+1+'/'+d.getDate()+' '+d.getHours()+':'+P(d.getMinutes())};
 // はっきり「なし」だけのときだけ「なし」。少しでも違えば、書いてあるまま赤で出す
@@ -283,11 +302,11 @@ function trouble(now){if(!API||!KEY)return 'このiPadは、まだ予約とつ�
  if(!okAt&&!S.res)return '';
  const h=back(now),hm5=h.getHours()+5+h.getMinutes()/60; // 朝5時から数えた時刻（深夜1時は25）
  if(!S.res)return hm5<READ_AT[0]+.5?'':'今日の予約がまだ届いていません。TableCheckを見てください';
- if(!S.res.valid)return '予約の数が合いません。必ずTableCheckを見てください';
+ if(!S.res.valid)return '予約を正しく読めていません。必ずTableCheckを見てください';
  const d=S.day.split('-').map(Number),last=READ_AT.filter(v=>hm5>=v+.5&&hm5<22).pop();
  if(last&&S.res.at<+new Date(d[0],d[1]-1,d[2],last)-30*6e4)return last+'時の予約が届いていません。出ているのは'+hm(S.res.at)+'の分です。TableCheckを見てください';
  return '';}
-function tomTrouble(now){const w=trouble(now);if(/つながって|合言葉|確認ができて/.test(w))return w;if(!S.tom)return '';if(!S.tom.valid)return '明日の予約の数が合いません。必ずTableCheckを見てください';return w&&S.res&&S.tom.at<=S.res.at?'新しい予約が届いていません。出ているのは'+hm(S.tom.at)+'の分です。TableCheckを見てください':'';}
+function tomTrouble(now){const w=trouble(now);if(/つながって|合言葉|確認ができて/.test(w))return w;if(!S.tom)return '';if(!S.tom.valid)return '明日の予約を正しく読めていません。必ずTableCheckを見てください';return w&&S.res&&S.tom.at<=S.res.at?'新しい予約が届いていません。出ているのは'+hm(S.tom.at)+'の分です。TableCheckを見てください':'';}
 const ask=(day,signal)=>fetch(API,{method:'POST',body:JSON.stringify({key:KEY,day}),signal}).then(r=>r.json()),byTime=j=>{j.guests.sort((p,q)=>p.t.padStart(5,'0')<q.t.padStart(5,'0')?-1:p.t.padStart(5,'0')>q.t.padStart(5,'0')?1:0);return j};
 // スタッフの名前。読めないときは、前に読んだ名前をそのまま使う
 let staffAt=0;async function staff(){if(!API||!KEY||Date.now()-staffAt<36e5)return;try{const j=await fetch(API,{method:'POST',body:JSON.stringify({key:KEY,want:'staff'})}).then(r=>r.json());if(j.ok&&Array.isArray(j.names)&&j.names.length){staffAt=Date.now();save('sb_staff',j.names.map(String));}}catch(e){}}
@@ -295,8 +314,8 @@ async function pull(){staff();if(!API||!KEY||busy)return;busy=1;const day=S.day,
  try{const[j,k]=await Promise.all([ask(day,c.signal),ask(tday,c.signal).catch(()=>null)]);
   if(!j.ok){failed=j.error;}else if(j.day===S.day){failed='';okAt=Date.now();if(j.found&&(!S.res||j.at>=S.res.at)){S.res=byTime(j);save('sb_day',S);}
    if(k&&k.ok&&k.found&&k.day===key(nextDay())&&(!S.tom||k.at>=S.tom.at)){S.tom=byTime(k);save('sb_day',S);}}
- }catch(e){failed='net'}clearTimeout(t);busy=0;draw();}
-$('prep').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const g=cur().guests[+b.dataset.i],y=kind(g.al)==='yes';
+ }catch(e){failed='net'}clearTimeout(t);busy=0;draw();pullMemo();}
+$('prep').onclick=e=>{const v=e.target.closest('[data-memo]');if(v){const z=M[v.dataset.memo];if(!z)return;dlg($('form'),'<h2>TableCheckのホーム（'+hm(z.at)+'の画面）</h2><img alt="" src="'+z.img+'"><div class="act"><button class="main">閉じる</button></div>');$('form').hidden=false;return;}const b=e.target.closest('[data-i]');if(!b)return;const g=cur().guests[+b.dataset.i],y=kind(g.al)==='yes';
  dlg($('form'),'<h2>'+esc(g.t)+'　'+esc(g.name)+'　'+g.n+'名</h2><dl><dt>アレルギー</dt><dd'+(y?' class="al"':'')+'>'+esc(said(g.al)||'未確認（予約に書かれていません）')+'</dd><dt>要望</dt><dd>'+esc(said(g.req)||'記載なし')+'</dd><dt>メモ</dt><dd>'+esc(said(g.memo)||'記載なし')+'</dd><dt>席</dt><dd>'+esc((q=>q&&q.length&&q.join()!==seats(g.seat).join()?q.join(', ')+'（TableCheckでは '+said(g.seat)+'）':said(g.seat)||'未定')(SEAT[b.dataset.i]))+'</dd><dt>経路</dt><dd>'+esc(said(g.via)||'記載なし')+'</dd></dl><div class="act"><button class="main">閉じる</button></div>');$('form').hidden=false;};
 $('form').onclick=e=>{if(e.target.closest('.main'))$('form').hidden=true;};
 
