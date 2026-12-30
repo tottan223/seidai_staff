@@ -74,7 +74,7 @@ header{background:#fff;border-bottom:1px solid #d6d3d0;margin:-20px -28px 0;padd
 .main,.act .main{background:#0077c7;border-radius:8px}
 .act button{background:#fff;border:2px solid #d6d3d0;border-radius:8px}.act .main{border-color:#0077c7}.act .del{color:#d01950}
 #warn{background:#c9213c;border-radius:8px;position:relative;padding-left:66px}#warn::before{content:'';position:absolute;left:18px;top:14px;width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.5L19.3 18H.7z' fill='white'/%3E%3Cpath d='M10 7v5M10 14v2' stroke='%23c9213c' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
-#dm{background:#fff;border-radius:8px;box-shadow:0 0 4px rgba(3,3,2,.15);border-left:8px solid #ffcc17}#dm small{color:#706d65}#dm{display:flex;align-items:center;gap:16px}#dm>span{flex:none}#dm img{display:block;min-width:0;max-width:100%;max-height:118px;object-fit:contain;object-position:left center}#dm button{flex:none;margin-left:auto;font:inherit;font-size:20px;color:#0068ae;background:#fff;border:2px solid #0077c7;border-radius:8px;padding:6px 14px}#form img{width:100%}
+#dm{background:#fff;border-radius:8px;box-shadow:0 0 4px rgba(3,3,2,.15);border-left:8px solid #ffcc17}#dm small{color:#706d65}#dm{display:flex;align-items:center;gap:16px}#dm>span{flex:none}#dm b{min-width:0;font-weight:600;line-height:1.35;overflow-wrap:anywhere}#dm img{display:block;min-width:0;max-width:100%;max-height:118px;object-fit:contain;object-position:left center}#dm button{flex:none;margin-left:auto;font:inherit;font-size:20px;color:#0068ae;background:#fff;border:2px solid #0077c7;border-radius:8px;padding:6px 14px}#form img{width:100%}
 #chart{border-color:#d6d3d0;border-radius:8px;overflow:hidden}#chart .ax{background:#edebe8;color:#23221e}body.tom #chart .ax{background:#f7e3c8}body.tom #date{color:#8a4b00}
 .rl,.vl{border-color:#e4e1dd}.vl.h{border-color:#edebe8}.rl b{background:#f8f7f6;color:#23221e}
 .bk{background:#e3f1fa;border-left-color:#0077c7;border-radius:6px}.bk i{color:#0068ae}.bk.al{background:#fdeaf0;border-left-color:#e01e5a}.bk.al i{color:#c9213c}
@@ -91,6 +91,10 @@ h2 small{color:#706d65}#left{color:#23221e;display:flex;align-items:center;gap:1
 .dlg .act{position:static!important;background:#fff!important;border-top:2px solid #d6d3d0;padding:16px 28px!important;margin:0!important;justify-content:flex-end}.dlg .act .main{flex:none}
 #form dt{color:#706d65}#form dd.al{color:#c9213c}.dlg .c{gap:12px}.dlg .c button{border:2px solid #0077c7;color:#0068ae;border-radius:8px;font-weight:700}
 #test p.w{color:#c9213c}
+/* 押した所が分かるように：触った作業は、名前を選び終わるまで青い枠と青い地。済んだら緑に光る */
+#jobs button{transition:transform .12s,background .12s;position:relative}#jobs button.tap{background:#cfe7f8!important;box-shadow:0 0 0 7px #0077c7!important;transform:scale(.97);z-index:3}#jobs button.tap *{color:#23221e!important}
+#jobs button.pop *{color:#23221e}#jobs button.pop{z-index:3;animation:pop 1.6s ease-out}@keyframes pop{0%,35%{background:#8ed4d0;box-shadow:0 0 0 9px #0f7f85;transform:scale(.97)}100%{box-shadow:0 0 0 0 #0f7f85;transform:none}}
+.dlg button:active,#fin button:active,#tabs button:active{background:#0077c7!important;color:#fff!important;border-color:#0077c7!important}#who .dlg>h2{background:#cfe7f8}
 /* 付け台からの呼び出しと、テンキーの確認 */
 #call p{color:#fff;font-size:27px;font-weight:700;display:flex;justify-content:space-between;gap:20px}#call p u{text-decoration:none;background:#fff;color:#8f1d14;border-radius:6px;padding:0 12px}
 #call em{font-style:normal;font-weight:700;color:#fff;background:#8f1d14;border-radius:8px;padding:2px 14px;font-size:26px;display:inline-block;margin-bottom:6px}
@@ -257,15 +261,17 @@ function who(){const t=pickT,c=S.chk[t.id],N=names();let h='<h2>'+t.n+'</h2>';
  else if(t.opt&&!pickV)h+='<h2>回収がない日は、ゴミを出さないでください</h2><div class="c"><button data-v="出した">出した</button><button data-v="回収なし">今夜は回収なし</button></div><div class="act"><button data-a="x">やめる</button></div>';
  else h+='<h2>だれがやりましたか？</h2><div class="c">'+N.map((n,i)=>'<button data-n="'+i+'">'+esc(n)+'</button>').join('')+(N.length>1?'':'<p style="font-size:28px">スタッフの名前をまだ読めていません</p>')+'</div><div class="act"><button data-a="x">やめる</button></div>';
  dlg($('who'),h);$('who').hidden=false;}
-$('close').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;pickT=tasks(night(new Date())).find(t=>t.id===b.dataset.k);pickV='';if(pickT)who();};
+const jobEl=id=>document.querySelector('#jobs [data-k="'+id+'"]'),untap=()=>document.querySelectorAll('#jobs .tap').forEach(b=>b.classList.remove('tap'));let tapT;
+$('close').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const t=tasks(night(new Date())).find(t=>t.id===b.dataset.k);if(!t)return;untap();b.classList.add('tap');clearTimeout(tapT);tapT=setTimeout(()=>{pickT=t;pickV='';who();},300);}; // どこを押したかを見せてから、小窓を出す
+document.addEventListener('touchstart',()=>{},{passive:true}); // iPadで、押している間の色を出すため
 $('who').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,N=names();
  if(d.v){pickV=d.v;return who();}
  if(d.n!==undefined){const t=new Date();S.chk[pickT.id]={who:N[+d.n],at:t.getHours()+':'+P(t.getMinutes()),v:pickV};finOff=false;}
  else if(d.a==='undo'){delete S.chk[pickT.id];if(pickT.id==='osh')delete S.chk.oshb;}
- save('sb_day',S);$('who').hidden=true;draw();};
+ save('sb_day',S);$('who').hidden=true;untap();draw();if(d.n!==undefined){const b=jobEl(pickT.id);if(b){b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),1700);}}};
 $('fin').onclick=e=>{if(e.target.closest('button')){finOff=true;draw();}};
 
-// ======== 当日メモ：TableCheckの「ホーム」のスクショから、メモの所だけを切り抜いて、画像のまま出す（文字には起こさない） ========
+// ======== 当日メモ：TableCheckの「ホーム」のスクショから、GASが読み取った文字を出す。文字を読めなかったときだけ、メモの所を切り抜いて画像で出す ========
 let M=load('sb_memo',{}); // 日ごとに {id, at, img:全体, cut:切り抜き, st:'text'|'none'|'odd'}
 const BOX={date:[225,90,580,145],title:[240,185,400,230],memo:[308,262,2075,560]}; // 2200×1700のスクショでの位置
 function cutMemo(src){return new Promise(ok=>{const im=new Image();im.onerror=()=>ok({st:'odd'});im.onload=()=>{
@@ -278,8 +284,9 @@ function cutMemo(src){return new Promise(ok=>{const im=new Image();im.onerror=()
  const dw=d[2]-d[0],w=Math.max(dw,m[2]-m[0])+12,h=m[3]-m[1]+12,o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,w,h);q.drawImage(c,m[0]-6,m[1]-6,w,h,0,0,w,h);ok({st:'text',cut:o.toDataURL('image/png')});};im.src=src;})}
 function memoHtml(R,now){if(!R)return '<small>まだ読めていません</small>';const v=M[R.day],z=R.memoimg,all='<button data-memo="'+R.day+'">画像を見る</button>',ng='<small style="color:#c9213c;font-weight:700">';
  if(!z)return ng+'届いていません。TableCheckを見てください</small>';
- if(!v||v.id!==z.id)return '<small>読んでいます…</small>'+(v?all:'');
- const old=z.at<R.at-36e5?ng+hm(z.at)+'の分</small>':'';
+ const got=v&&v.id===z.id,old=z.at<R.at-36e5?ng+hm(z.at)+'の分</small>':'';
+ if(z.ocr==='text'||z.ocr==='none')return(z.ocr==='text'?'<b>'+esc(said(R.daymemo)).replace(/\n/g,'<br>')+'</b>':'<small>なし</small>')+old+(got?all:''); // 文字で出す。読み違いに備えて、元の画像も見られるようにしておく
+ if(!got)return '<small>読んでいます…</small>'+(v?all:'');
  return(v.st==='text'?'<img alt="当日メモの画像" src="'+v.cut+'">':v.st==='none'?'<small>なし</small>':ng+'「画像を見る」を押してください</small>')+old+all;}
 async function pullMemo(){for(const R of[S.res,S.tom]){const z=R&&R.memoimg;if(!z||(M[R.day]&&M[R.day].id===z.id))continue;
   try{const j=await fetch(API,{method:'POST',body:JSON.stringify({key:KEY,day:R.day,want:'memo'})}).then(r=>r.json());if(!j.ok||!j.found||!/^data:image\/png;base64,/.test(j.img))continue;const day=R.day;M[day]={id:j.id,at:j.at,img:j.img,...await cutMemo(j.img)};}catch(e){}}
