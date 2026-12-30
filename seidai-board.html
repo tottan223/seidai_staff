@@ -240,7 +240,7 @@ function chart(all,now,lunch){
 function strip(G){const cut=e=>e&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+14),I=new Set();document.querySelectorAll('#chart .bk').forEach(b=>{if(cut(b.querySelector('.a'))||cut(b.querySelector('.q')))I.add(+b.dataset.i)});
  return G.map((g,i)=>{const no=!seats(g.seat).length&&(mins(g.t)<SPLIT)===lunchNow();if(!no&&!I.has(i))return '';const k=kind(g.al),e=extra(g).replace(/\n/g,' ');return '<button class="it" data-i="'+i+'"><span>'+esc(g.t)+' '+esc(g.name)+' '+g.n+'名'+(no?'（席が決まっていません）':'')+'</span><b class="'+k+'">'+esc(word[k](g))+'</b>'+(e?' '+esc(e):'')+'</button>'}).join('');}
 function draw(){const now=new Date();today(now);if(mode==='lunch'&&now.getHours()>=15)mode='night';const x=night(now),m=mode==='close'?'close':'prep',tm=isTom(),y=tm?nextDay():x;
- put($('date'),(tm?'明日 ':'')+(y.getMonth()+1)+'月'+y.getDate()+'日（'+W[y.getDay()]+'）'+(m==='prep'&&cur()?'<small>'+readAt(cur().at,now)+'に<br>読んだ予約</small>':''));document.body.classList.toggle('tom',tm);put($('time'),now.getHours()+':'+P(now.getMinutes()));
+ put($('date'),(tm?'明日 ':'')+(y.getMonth()+1)+'月'+y.getDate()+'日（'+W[y.getDay()]+'）'+(m==='prep'&&cur()?'<small>'+readAt(cur().at,now)+'に読んだ予約<br>'+(!cur().check?'':cur().check.ng.length?'<b>点検：合いません</b>':cur().check.num?'点検：数字も一致':'点検：数字は照合できず')+'</small>':''));document.body.classList.toggle('tom',tm);put($('time'),now.getHours()+':'+P(now.getMinutes()));
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));$('prep').hidden=m!=='prep';$('close').hidden=m!=='close';document.body.classList.toggle('close',m==='close');
  const R=cur(),G=R?R.guests:[],w=tm?tomTrouble(now):trouble(now),TL=(S.tom?S.tom.guests:[]).filter(g=>mins(g.t)<SPLIT).length;put(document.querySelector('[data-m=tom]'),'明日'+(tm?'<small> '+(tomLunch?'昼':'夜')+(TL||tomLunch?'（触ると'+(tomLunch?'夜':'昼')+(tomLunch?'':TL+'組')+'）':'')+'</small>':''));
  const lun=(S.res?S.res.guests:[]).filter(g=>mins(g.t)<SPLIT),now15=now.getHours()>=5&&now.getHours()<15;put($('ln'),lun.length&&now15?' '+lun.length+'組':'');const V=G.filter(g=>(mins(g.t)<SPLIT)===lunchNow());
@@ -294,7 +294,7 @@ function cutMemo(src){return new Promise(ok=>{const im=new Image();im.onerror=()
  if(!d||!t||!m||m[3]>555)return ok({st:'odd'});           // 形が違う・下まで続いて切れているかもしれない → 全体を見てもらう
  if(m[0]>900&&m[2]<1500&&m[3]-m[1]<45)return ok({st:'none'}); // 真ん中の「クリックして当日メモを入力」だけ＝メモなし
  const dw=d[2]-d[0],w=Math.max(dw,m[2]-m[0])+12,h=m[3]-m[1]+12,o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,w,h);q.drawImage(c,m[0]-6,m[1]-6,w,h,0,0,w,h);ok({st:'text',cut:o.toDataURL('image/png')});};im.src=src;})}
-function memoHtml(R,now){if(!R)return '<small>まだ読めていません</small>';const v=M[R.day],z=R.memoimg,all='<button data-memo="'+R.day+'">画像を見る</button>',ng='<small style="color:#c9213c;font-weight:700">';
+function memoHtml(R,now){if(!R)return '<small>まだ読めていません</small>';if(R.check&&R.check.ng.length&&R.daymemo)R={...R,daymemo:R.daymemo.replace(/^【予約が合いません[^】]*】\n?/,'')};const v=M[R.day],z=R.memoimg,all='<button data-memo="'+R.day+'">画像を見る</button>',ng='<small style="color:#c9213c;font-weight:700">';
  if(!z)return ng+'届いていません。TableCheckを見てください</small>';
  const got=v&&v.id===z.id,old=z.at<R.at-36e5?ng+hm(z.at)+'の分</small>':'';
  if(z.ocr==='text'||z.ocr==='none')return(z.ocr==='text'?'<b>'+esc(said(R.daymemo)).replace(/\n/g,'<br>')+'</b>':'<small>なし</small>')+old+(got?all:''); // 文字で出す。読み違いに備えて、元の画像も見られるようにしておく
@@ -315,6 +315,8 @@ const extra=g=>{const q=said(g.req);let m=said(g.memo).replace(QA,'').replace(/[
 const H=new URLSearchParams(location.hash.slice(1)),API=/^[\w-]{20,}$/.test(H.get('api')||'')?'https://script.google.com/macros/s/'+H.get('api')+'/exec':'',KEY=H.get('k')||'';
 const readAt=(t,now)=>{const d=new Date(t);return(key(d)===key(now)?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+P(d.getMinutes())};
 let failed='',busy=0;const born=Date.now();
+// 点検（GAS側）：1つでも合わなければ、赤い帯で知らせる
+const ngText=(R,p)=>R.check&&R.check.ng.length?p+'予約が合っていないかもしれません。TableCheckを見てください':'';
 function trouble(now){if(!API||!KEY)return 'このiPadは、まだ予約とつながっていません。TableCheckを見てください';
  if(failed==='key')return '合言葉が違います。TableCheckを見てください';
  if(now-(okAt||born)>9e5)return '予約の確認ができていません。TableCheckを見てください';
@@ -322,10 +324,11 @@ function trouble(now){if(!API||!KEY)return 'このiPadは、まだ予約とつ�
  const h=back(now),hm5=h.getHours()+5+h.getMinutes()/60; // 朝5時から数えた時刻（深夜1時は25）
  if(!S.res)return hm5<READ_AT[0]+.5?'':'今日の予約がまだ届いていません。TableCheckを見てください';
  if(!S.res.valid)return '予約を正しく読めていません。必ずTableCheckを見てください';
+ const bad=ngText(S.res,'');if(bad)return bad;
  const d=S.day.split('-').map(Number),last=READ_AT.filter(v=>hm5>=v+.5&&hm5<22).pop();
  if(last&&S.res.at<+new Date(d[0],d[1]-1,d[2],last)-30*6e4)return last+'時の予約が届いていません。出ているのは'+hm(S.res.at)+'の分です。TableCheckを見てください';
  return '';}
-function tomTrouble(now){const w=trouble(now);if(/つながって|合言葉|確認ができて/.test(w))return w;if(!S.tom)return '';if(!S.tom.valid)return '明日の予約を正しく読めていません。必ずTableCheckを見てください';return w&&S.res&&S.tom.at<=S.res.at?'新しい予約が届いていません。出ているのは'+hm(S.tom.at)+'の分です。TableCheckを見てください':'';}
+function tomTrouble(now){const w=trouble(now);if(/つながって|合言葉|確認ができて/.test(w))return w;if(!S.tom)return '';if(!S.tom.valid)return '明日の予約を正しく読めていません。必ずTableCheckを見てください';const bad=ngText(S.tom,'明日の');if(bad)return bad;return w&&S.res&&S.tom.at<=S.res.at?'新しい予約が届いていません。出ているのは'+hm(S.tom.at)+'の分です。TableCheckを見てください':'';}
 const ask=(day,signal)=>fetch(API,{method:'POST',body:JSON.stringify({key:KEY,day}),signal}).then(r=>r.json()),byTime=j=>{j.guests.sort((p,q)=>p.t.padStart(5,'0')<q.t.padStart(5,'0')?-1:p.t.padStart(5,'0')>q.t.padStart(5,'0')?1:0);return j};
 // スタッフの名前。読めないときは、前に読んだ名前をそのまま使う
 let staffAt=0;async function staff(){if(!API||!KEY||Date.now()-staffAt<36e5)return;try{const j=await fetch(API,{method:'POST',body:JSON.stringify({key:KEY,want:'staff'})}).then(r=>r.json());if(j.ok&&Array.isArray(j.names)&&j.names.length){staffAt=Date.now();save('sb_staff',j.names.map(String));}}catch(e){}}
