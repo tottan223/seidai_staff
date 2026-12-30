@@ -106,9 +106,9 @@ h2 small{color:#706d65}#left{color:#23221e;display:flex;align-items:center;gap:1
 #call em{font-style:normal;font-weight:700;color:#fff;background:#8f1d14;border-radius:8px;padding:2px 14px;font-size:26px;display:inline-block;margin-bottom:6px}
 #call span strong{display:block;color:#23221e;font-size:30px}#call.n1 span strong{font-size:38px}#call.n4 button{padding:0 28px}#call.n4 span{display:flex;align-items:center;gap:20px}#call.n4 em{margin:0}
 #call{padding:18px 24px;gap:14px}#call.n1 button{background:none;color:#fff;gap:26px;padding:0}#call.n1 b{font-size:var(--fs);line-height:1.1}#call.n1 i,#call.n1 span strong{color:#fff}#call.n1 i{font-size:46px}#call.n1 span strong{font-size:44px;border:4px solid #fff;border-radius:14px;padding:8px 40px;margin-top:10px}#call.n1 em{background:#fff;color:#8f1d14;font-size:40px}#call b{white-space:nowrap}#call.n2 b{font-size:108px}#call.n3 b{font-size:92px}#call.n4 b{font-size:64px}
-#call button.f{animation:none}#call.bl,#call.bl *{animation-delay:var(--d)!important}#call.bl{animation:bl 1s step-end 6}#call.bl.n1 button{animation:tx 1s step-end 6}#call.bl.n1 button *{animation:inh 1s step-end 6}
+#call button.f{animation:none}#call.bl,#call.bl *{animation-delay:var(--d)!important}#call.bl{animation:bl 1s step-end infinite}#call.bl.n1 button{animation:tx 1s step-end infinite}#call.bl.n1 button *{animation:inh 1s step-end infinite}
 @keyframes bl{0%,49%{background:#ffd400}50%,100%{background:#8f1d14}}@keyframes tx{0%,49%{color:#23221e}50%,100%{color:#fff}}@keyframes inh{0%,49%{color:#23221e;border-color:#23221e}50%,100%{color:#fff;border-color:#fff}}
-#call.bl p span{color:inherit!important}#call.bl p{animation:tx 1s step-end 6}
+#call.bl p span{color:inherit!important}#call.bl p{animation:tx 1s step-end infinite}
 #tst{font-weight:700;white-space:nowrap}#tst.ok{color:#0f7f85;border-color:#0f7f85}#tst.no{background:#ffcc17;border-color:#ffcc17}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f7f85;color:#fff;border-radius:14px;padding:22px 44px;font-size:40px;font-weight:700;z-index:8;text-align:center;white-space:nowrap}#toast small{display:block;font-size:25px;font-weight:500;margin-top:4px}
 #test{align-items:stretch!important;justify-content:flex-start!important;text-align:left!important;gap:16px!important}#test h2{font-size:38px}#test .two{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:28px}
@@ -155,7 +155,6 @@ h2 small{color:#706d65}#left{color:#23221e;display:flex;align-items:center;gap:1
 <script>
 // ======== 店の決まり（変えるときはここだけ） ========
 const MSG={1:'お水',2:'お皿を下げて',3:'ドリンクの注文',4:'ガリの補充',5:'とりあえず来て',6:'お会計'};   // 0は取り消し。7〜9は使わない
-const REMIND=[20,60,120,180,240,300];                               // 受けてもらえないとき、もう一度鳴らす秒数（最後に鳴らしたら、表示だけ残す）
 const READ_AT=[9,15];                                               // Museが予約を読む時刻。30分待っても届かなければ知らせる
 // 日本酒：値段と並びの正本はスプレッドシート「鮨せい大_日本酒の値段表」。ここは、まだ一度も読めていないときのための写し（2026/12/30）。[見出し, [名前, 種類, 1合の値段, 読み], …]。グラスは半額。「そのほか」は五十音順
 let SAKE=[['新政',['No.6','R-type',2200],['No.6','S-type',2800],['No.6','X-type',3000],['エクリュ','生成',2200],['コスモス','秋櫻',2600],['コスモス','樽酒',3000],['亜麻猫','',2200,'あまねこ'],['亜麻猫','スパーク',2600,'あまねこ'],['陽乃鳥','',2600,'ひのとり'],['陽乃鳥','スパーク',3000,'ひのとり'],['ヴィリジアン','天鵞絨',2800],['アース','Earth',3000],['アッシュ','水墨',3000],['涅槃龜','',2200,'にるがめ'],['天蛙','',2600,'あまがえる']],
@@ -188,9 +187,11 @@ let calls=load('sb_calls',[]).filter(z=>MSG[z.k]&&Date.now()-z.at<18e5),ac,lastZ
 try{navigator.audioSession.type='playback'}catch(e){}
 function sound(){const on=!!ac&&ac.state==='running';$('snd').hidden=on;}
 // 音は2つだけ。ピンポン＝呼び出し、ポン＝受けた・取り消した・つながっている
-let blinkAt=0;
-function beep(){blinkAt=Date.now();tone([[0,660],[.28,880]]);}
-function pon(){tone([[0,440]]);}
+let ringAt=0;const RING=2000; // 受けるか取り消すまで、2秒ごとにピンポンを鳴らし続ける
+const ring=()=>{ringAt=Date.now();tone([[0,660],[.28,880]]);};
+function beep(){ring();}
+function pon(){ringAt=Date.now();tone([[0,440]]);}
+setInterval(()=>{if(calls.length&&ac&&ac.state==='running'&&Date.now()-ringAt>=RING)ring();},200); // 音が止められている間はためない（戻ったときにまとめて鳴るのを防ぐ）
 function tone(seq){try{
  if(!ac||ac.state==='closed'){ac=new(window.AudioContext||webkitAudioContext)();ac.onstatechange=sound;}
  const go=()=>{sound();seq.forEach(([s,f])=>{const o=ac.createOscillator(),v=ac.createGain(),q=ac.currentTime+s;o.frequency.value=f;v.gain.setValueAtTime(.0001,q);v.gain.exponentialRampToValueAtTime(.5,q+.02);v.gain.exponentialRampToValueAtTime(.0001,q+.5);o.connect(v).connect(ac.destination);o.start(q);o.stop(q+.55);});};
@@ -213,11 +214,12 @@ function press(k){const now=Date.now();
  if(now-(lastDone[k]||0)<1500)return;
  calls.push({k,at:now,p:now,r:now,again:0,c:1});beep();show(k);}
 function show(f){save('sb_calls',calls);const c=$('call');c.className=calls.length?'on n'+Math.min(calls.length,4):'';c.innerHTML='';if(!calls.length)return;
- const bl=Date.now()-blinkAt;if(bl<6000){c.classList.add('bl');c.style.setProperty('--d',-bl+'ms');}if(calls.length===1)c.style.setProperty('--fs',Math.min(330,Math.floor((innerWidth-60)/MSG[calls[0].k].length))+'px');
+ c.style.setProperty('--d',-(Date.now()%1000)+'ms');void c.offsetWidth;c.classList.add('bl'); // 受けるまで1秒周期で点滅し続ける。描き直しても背景と文字の拍がずれないよう、一度外してから付け直す
+ if(calls.length===1)c.style.setProperty('--fs',Math.min(330,Math.floor((innerWidth-60)/MSG[calls[0].k].length))+'px');
  const h=document.createElement('p');h.innerHTML='<span style="color:#fff;font-size:27px">付け台から呼ばれています</span>'+(ac&&ac.state==='running'?'':'<u>音が出ていません</u>');c.append(h);
  for(const z of calls){const b=document.createElement('button'),n=Math.floor((Date.now()-z.at)/60000);b.innerHTML='<b></b><span>'+(z.c>1?'<em>'+z.c+'回目</em>':'')+'<i>'+(n?n+'分前':'今')+'</i><strong>受けたら触る</strong></span>';b.firstChild.textContent=MSG[z.k];if(z.k===f)b.className='f';b.onclick=()=>{lastDone[z.k]=Date.now();calls=calls.filter(y=>y!==z);log(z,'受けた');pon();show();};c.append(b);}}
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.tagName==='INPUT'&&!/^Numpad/.test(e.code||''))return;e.preventDefault();const k=num(e);if(e.repeat)return;if(!$('test').hidden&&!passed)return tested(e);$('test').hidden=true;if(k===null)return;alive();press(k);});
-setInterval(()=>{let s=0;for(const z of calls){const n=REMIND.filter(v=>Date.now()-z.r>=v*1000).length;if(n>z.again){z.again=n;s=1;}}if(s)beep();if(calls.length)show();},5000);
+setInterval(()=>{if(calls.length)show();},5000);
 $('snd').onclick=beep;
 
 // ======== テンキーの確認。7つ全部が光ったら終わり。2分さわらなければ自分で閉じる（呼び出しが隠れたままにならないように） ========
