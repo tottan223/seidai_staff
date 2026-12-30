@@ -133,6 +133,7 @@ h2 small{color:#706d65}#left{color:#23221e;display:flex;align-items:center;gap:1
 .wide.camd .in,.wide.wine .in{display:flex;flex-direction:column;gap:12px;padding:14px 20px;overflow:auto}.cv{position:relative;flex:1;min-height:300px;background:#23221e;border-radius:8px;overflow:hidden}.cv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}.cv i{position:absolute;top:3%;bottom:3%;left:50%;aspect-ratio:.8;transform:translateX(-50%);border:4px solid #ffcc17;border-radius:12px}#cs{margin:0;font-size:25px;font-weight:700;text-align:center}
 .camd{height:100%}.wide.camd .in{flex:1;min-height:0}.li i{white-space:nowrap}.wn{display:grid;gap:12px;padding-bottom:6px}.wn button{display:grid;grid-template-columns:minmax(0,1fr) 120px 150px;align-items:center;gap:14px;min-height:66px;padding:6px 16px;border:2px solid #d6d3d0;border-radius:8px;background:#fff;font-size:20px;line-height:1.3;text-align:left}.wn strong{text-align:right;font-size:23px}.wn p{font-size:22px}.wc{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;padding-bottom:4px}.wc button{text-align:center;min-height:56px;border:2px solid #d6d3d0;border-radius:8px;background:#fff;font-size:23px;font-weight:700}.wc .on{background:#0077c7;border-color:#0077c7;color:#fff}
 @media(max-width:700px){.free .fr2{border-left:0}.wide .in{grid-template-columns:1fr;overflow:auto}#menu{overflow:visible}#bill{border-left:0;border-top:2px solid #d6d3d0}#menu,#menu .rw{grid-template-columns:repeat(3,minmax(0,1fr))!important}#menu>div{grid-column:span 3!important}}
+#tabs #ln.un{display:inline-block;margin-left:8px;padding:1px 9px;border:2px solid #e58b9a;border-radius:6px;background:#fff;color:#c9213c;font-size:17px;font-weight:700;line-height:1.3;white-space:nowrap}
 </style></head><body>
 <header><div id="date"></div><div id="tabs"><button data-m="night">夜</button><button data-m="lunch">昼<small id="ln"></small></button><button data-m="tom">明日</button><button data-m="close">片付け</button></div><div id="time"></div></header>
 <main>
@@ -224,11 +225,13 @@ $('tst').onclick=()=>{tz();$('test').hidden=false;pon();};$('tz').onclick=tz;$('
 const back=now=>new Date(now-5*36e5);
 const night=now=>{const x=back(now);return new Date(x.getFullYear(),x.getMonth(),x.getDate())};
 const key=x=>x.getFullYear()+'-'+P(x.getMonth()+1)+'-'+P(x.getDate());
+// 15時に一度だけ夜へ切り替える。そのあと手で「昼」を開いたときは、5分触らなければ夜に戻す
+let lunchMan=0,touchAt=Date.now();const late=now=>back(now).getHours()>=10;addEventListener('pointerdown',()=>{touchAt=Date.now();},true);
 let okAt=0,tomLunch=false; // tomLunch：明日の画面で昼を見ているか
 let mode='night'; // 夜が基本。昼は15時を過ぎたら夜に戻る。片付けは手で押したときだけ。朝5時に夜へ戻る
 let S=load('sb_day',null),finOff=false;
 function today(now){const d=key(night(now));if(!S||S.day!==d||!('res' in S)){S={day:d,res:S&&S.tom&&S.tom.day===d?S.tom:null,tom:null,done:[]};mode='night';save('sb_day',S);$('form').hidden=$('who').hidden=true;finOff=false;}S.chk=S.chk||{};S.mv=S.mv||{};S.bill=S.bill||{};}
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.m==='tom'){if(mode==='tom')tomLunch=!tomLunch;else tomLunch=false;}mode=b.dataset.m;draw();});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.m==='tom'){if(mode==='tom')tomLunch=!tomLunch;else tomLunch=false;}mode=b.dataset.m;lunchMan=mode==='lunch'&&late(new Date())?1:0;touchAt=Date.now();draw();});
 function next(f,x){for(let i=1;i<9;i++){const y=new Date(x.getFullYear(),x.getMonth(),x.getDate()+i);if(f(y))return '次は'+(i===1?'明日':W[y.getDay()]+'曜')+'の夜';}}
 // ======== 席の移動：枠を指で動かして、実際に座った席に置く。変わるのはこのiPadの表示だけで、TableCheckの席は変えない ========
 const gid=g=>g.id||g.name+'|'+g.t; // 予約の番号。新しいCSVが届いても、動かした席と飲み物を同じ予約に付けておくため
@@ -378,11 +381,11 @@ function chart(all,now,lunch){
 // 下の帯は、枠に書ききれなかった組と、席が決まっていない組だけ
 function strip(G){const cut=e=>e&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+14),I=new Set();document.querySelectorAll('#chart .bk').forEach(b=>{if(cut(b.querySelector('.a'))||cut(b.querySelector('.q')))I.add(+b.dataset.i)});
  return G.map((g,i)=>{const no=!seats(g.seat).length&&!(S.mv[gid(g)]&&!isTom())&&(mins(g.t)<SPLIT)===lunchNow();if(!no&&!I.has(i))return '';const k=kind(g.al),e=extra(g).replace(/\n/g,' ');return '<button class="it" data-i="'+i+'"><span>'+esc(g.t)+' '+esc(g.name)+' '+g.n+'名'+(no?'（席が決まっていません）':'')+'</span><b class="'+k+'">'+esc(word[k](g))+'</b>'+(e?' '+esc(e):'')+'</button>'}).join('');}
-function draw(){const now=new Date();today(now);if(mode==='lunch'&&now.getHours()>=15)mode='night';const x=night(now),m=mode==='close'?'close':'prep',tm=isTom(),y=tm?nextDay():x;
+function draw(){const now=new Date();today(now);if(mode==='lunch'&&late(now)&&(!lunchMan||now-touchAt>3e5&&$('form').hidden)){mode='night';lunchMan=0;}const x=night(now),m=mode==='close'?'close':'prep',tm=isTom(),y=tm?nextDay():x;
  put($('date'),(tm?'明日 ':'')+(y.getMonth()+1)+'月'+y.getDate()+'日（'+W[y.getDay()]+'）'+(m==='prep'&&cur()?'<small>'+readAt(cur().at,now)+'に読んだ予約<br>'+(!cur().check?'':cur().check.ng.length?'<b>点検：合いません</b>':cur().check.num?'点検：数字も一致':'点検：数字は照合できず')+'</small>':''));document.body.classList.toggle('tom',tm);put($('time'),now.getHours()+':'+P(now.getMinutes()));
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));$('prep').hidden=m!=='prep';$('close').hidden=m!=='close';document.body.classList.toggle('close',m==='close');
  const R=cur(),G=R?R.guests:[],w=tm?tomTrouble(now):trouble(now),TL=(S.tom?S.tom.guests:[]).filter(g=>mins(g.t)<SPLIT).length;put(document.querySelector('[data-m=tom]'),'明日'+(tm?'<small> '+(tomLunch?'昼':'夜')+(TL||tomLunch?'（触ると'+(tomLunch?'夜':'昼')+(tomLunch?'':TL+'組')+'）':'')+'</small>':''));
- const lun=(S.res?S.res.guests:[]).filter(g=>mins(g.t)<SPLIT),now15=now.getHours()>=5&&now.getHours()<15;put($('ln'),lun.length&&now15?' '+lun.length+'組':'');const V=G.filter(g=>(mins(g.t)<SPLIT)===lunchNow());
+ const lun=(S.res?S.res.guests:[]).filter(g=>mins(g.t)<SPLIT),now15=now.getHours()>=5&&now.getHours()<15;const un=lun.filter(g=>!(S.bill[gid(g)]||{}).paid).length;$('ln').className=!now15&&un?'un':'';put($('ln'),now15?lun.length?' '+lun.length+'組':'':un?'未会計'+un+'組':'');const V=G.filter(g=>(mins(g.t)<SPLIT)===lunchNow());
  $('warn').hidden=!w;put($('warn'),w);put($('dm'),'<span>'+(tm?'明日のメモ：':'当日メモ：')+'</span>'+memoHtml(R,now));
  if(m==='prep'&&!D){put($('chart'),chart(G,now,lunchNow()));put($('strip'),strip(G));if(LAP.length)tags();const o=tm?[]:orphan(),t=[LAP.length?'席が重なっています：'+LAP.join('、'):'',o.length?'予約が取り消された組に飲み物の記録があります：'+o.join('、'):''].filter(String).join('／');lapT=t;}if(m!=='prep'||tm)pickEnd();$('lap').hidden=!lapT||m!=='prep';$('note').hidden=!$('lap').hidden;put($('lap'),esc(lapT));
  const T=tasks(x),rest=T.filter(t=>!S.chk[t.id]).length;put($('left'),'<u><b style="width:'+Math.round((T.length-rest)*100/T.length)+'%"></b></u>'+(rest?'あと'+rest+'つ':'すべて完了'));
