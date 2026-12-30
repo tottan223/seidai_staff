@@ -83,6 +83,7 @@ body.tom #date{color:#8a4b00}body.tom #chart .ax{background:#a5763a}body:not(.cl
 const MSG={1:'お水',2:'お皿を下げて',3:'ドリンクの注文',4:'ガリの補充',5:'とりあえず来て',6:'お会計'};   // 0は取り消し。7〜9は使わない
 const READ_AT=[9,15];                                               // Museが予約を読む時刻。30分待っても届かなければ知らせる
 const JOBS=[['fire','炭台のガスの元栓を閉める','炭台の下にあります']];                              // 閉店作業（おしぼりとゴミのほか）。[変えない記号, 作業, 説明]
+const MAYBE=['2026-12-31','2027-01-03'];                               // この間の夜だけ、ゴミに「今夜は回収なし」を選べる（休みの日が未確認のため）
 const NOTICE=[ // [最初の日, 最後の日, 文, 強調]
  ['2027-01-04','2027-01-07','1月8日（金）の夜から、不燃ゴミを出す日が 月・水・金 に変わります。',0],
  ['2027-01-08','2027-01-14','不燃ゴミを出す日は、月・水・金 の夜に変わりました。',0]];
@@ -185,12 +186,13 @@ $('strip').onscroll=more;addEventListener('resize',more);$('more').onclick=()=>$
 // ======== 閉店チェック。終わったら触って、だれがやったかを選ぶ。名前は従業員マスタの在籍者をGASから受け取る。公開のコードには書かない ========
 function tasks(x){const o=S.chk.osh,L=[{id:'osh',n:'おしぼりの残りを見る',p:'空いていない袋が1袋以上あるか',ask:1}];
  if(o&&o.v==='1袋もない')L.push({id:'oshb',n:'おしぼりを注文する',p:'富士氷室'});
-  TRASH.forEach(([n,p,f],i)=>{if(f(x))L.push({id:'t'+i,n:n+'を出す',p:(i===2?'発泡スチロール・ビン・缶・ペットボトル。':'')+(p?'専用袋で、':'')+'夜0時まで'})});
+  TRASH.forEach(([n,p,f],i)=>{if(f(x))L.push({id:'t'+i,n:n+'を出す',opt:key(x)>=MAYBE[0]&&key(x)<=MAYBE[1],p:(i===2?'発泡スチロール・ビン・缶・ペットボトル。':'')+(p?'専用袋で、':'')+'夜0時まで'})});
  JOBS.forEach(([id,n,p])=>L.push({id,n,p}));return L;}
 let pickT=null,pickV='';const names=()=>[...load('sb_staff',[]),'大将'];
 function who(){const t=pickT,c=S.chk[t.id],N=names();let h='<h2>'+t.n+'</h2>';
  if(c)h+='<p style="font-size:30px">'+(c.v?c.v+'／':'')+esc(c.who)+' '+c.at+'</p><div class="act"><button data-a="undo" class="del">チェックを取り消す</button><button data-a="x" class="main">閉じる</button></div>';
  else if(t.ask&&!pickV)h+='<h2>空いていない袋は、残っていますか？</h2><div class="c"><button data-v="1袋以上ある">1袋以上ある</button><button data-v="1袋もない">1袋もない → 注文する</button></div><div class="act"><button data-a="x">やめる</button></div>';
+ else if(t.opt&&!pickV)h+='<h2>回収がない日は、ゴミを出さないでください</h2><div class="c"><button data-v="出した">出した</button><button data-v="回収なし">今夜は回収なし</button></div><div class="act"><button data-a="x">やめる</button></div>';
  else h+='<h2>だれがやりましたか？</h2><div class="c">'+N.map((n,i)=>'<button data-n="'+i+'">'+esc(n)+'</button>').join('')+(N.length>1?'':'<p style="font-size:28px">スタッフの名前をまだ読めていません</p>')+'</div><div class="act"><button data-a="x">やめる</button></div>';
  $('who').innerHTML=h;$('who').hidden=false;}
 $('close').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;pickT=tasks(night(new Date())).find(t=>t.id===b.dataset.k);pickV='';if(pickT)who();};
