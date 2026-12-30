@@ -91,6 +91,19 @@ h2 small{color:#706d65}#left{color:#23221e;display:flex;align-items:center;gap:1
 .dlg .act{position:static!important;background:#fff!important;border-top:2px solid #d6d3d0;padding:16px 28px!important;margin:0!important;justify-content:flex-end}.dlg .act .main{flex:none}
 #form dt{color:#706d65}#form dd.al{color:#c9213c}.dlg .c{gap:12px}.dlg .c button{border:2px solid #0077c7;color:#0068ae;border-radius:8px;font-weight:700}
 #test p.w{color:#c9213c}
+/* 付け台からの呼び出しと、テンキーの確認 */
+#call p{color:#fff;font-size:27px;font-weight:700;display:flex;justify-content:space-between;gap:20px}#call p u{text-decoration:none;background:#fff;color:#8f1d14;border-radius:6px;padding:0 12px}
+#call em{font-style:normal;font-weight:700;color:#fff;background:#8f1d14;border-radius:8px;padding:2px 14px;font-size:26px;display:inline-block;margin-bottom:6px}
+#call span strong{display:block;color:#23221e;font-size:30px}#call.n1 span strong{font-size:38px}#call.n4 button{padding:0 28px}#call.n4 span{display:flex;align-items:center;gap:20px}#call.n4 em{margin:0}
+#call{padding:18px 24px;gap:14px}#call.n1 button{background:none;color:#fff;gap:26px;padding:0}#call.n1 b{font-size:var(--fs);line-height:1.1}#call.n1 i,#call.n1 span strong{color:#fff}#call.n1 i{font-size:46px}#call.n1 span strong{font-size:44px;border:4px solid #fff;border-radius:14px;padding:8px 40px;margin-top:10px}#call.n1 em{background:#fff;color:#8f1d14;font-size:40px}#call b{white-space:nowrap}#call.n2 b{font-size:108px}#call.n3 b{font-size:92px}#call.n4 b{font-size:64px}
+#call button.f{animation:none}#call.bl,#call.bl *{animation-delay:var(--d)!important}#call.bl{animation:bl 1s step-end 6}#call.bl.n1 button{animation:tx 1s step-end 6}#call.bl.n1 button *{animation:inh 1s step-end 6}
+@keyframes bl{0%,49%{background:#ffd400}50%,100%{background:#8f1d14}}@keyframes tx{0%,49%{color:#23221e}50%,100%{color:#fff}}@keyframes inh{0%,49%{color:#23221e;border-color:#23221e}50%,100%{color:#fff;border-color:#fff}}
+#call.bl p span{color:inherit!important}#call.bl p{animation:tx 1s step-end 6}
+#tst{font-weight:700;white-space:nowrap}#tst.ok{color:#0f7f85;border-color:#0f7f85}#tst.no{background:#ffcc17;border-color:#ffcc17}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f7f85;color:#fff;border-radius:14px;padding:22px 44px;font-size:40px;font-weight:700;z-index:8;text-align:center;white-space:nowrap}#toast small{display:block;font-size:25px;font-weight:500;margin-top:4px}
+#test{align-items:stretch!important;justify-content:flex-start!important;text-align:left!important;gap:16px!important}#test h2{font-size:38px}#test .two{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:28px}
+#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#keys div{background:#fff;border:3px solid #d6d3d0;border-radius:12px;padding:10px 16px;display:flex;flex-direction:column;justify-content:center;font-size:23px;font-weight:700;line-height:1.25;word-break:auto-phrase}#keys b{font-size:46px;line-height:1.1;color:#706d65}#keys .z{grid-column:1/-1;flex-direction:row;justify-content:flex-start;align-items:center;gap:20px}#keys .on{background:#0f7f85;border-color:#0f7f85;color:#fff}#keys .on b{color:#fff}
+#test .side{display:flex;flex-direction:column;gap:14px;font-size:23px;line-height:1.5;min-height:0}#last{background:#fff;border-radius:12px;padding:16px 20px;font-size:26px!important;font-weight:700}#last.good{background:#0f7f85;color:#fff}#test .side ol{padding-left:1.3em}#test .side h3{font-size:25px}
 @media(max-width:700px){body.close #snd,body.close #tst{display:none}body.close #note{font-size:16px}.head h2{font-size:22px}.head h2 small{font-size:15px}#left{font-size:22px}body.close{padding:12px}#jobs{grid-template-columns:1fr;grid-auto-rows:minmax(70px,auto)}#jobs button{font-size:20px}#jobs small{font-size:15px}#jobs em{font-size:16px}.head{flex-wrap:wrap}#tabs button{font-size:18px!important;padding:9px 6px!important}#date,#time{font-size:24px!important}#fin h1{font-size:38px}#fin p{font-size:20px}#who .c button{font-size:24px;padding:16px 20px;min-width:0}#who .act{flex-wrap:wrap}}
 </style></head><body>
 <header><div id="date"></div><div id="tabs"><button data-m="night">夜</button><button data-m="lunch">昼<small id="ln"></small></button><button data-m="tom">明日</button><button data-m="close">片付け</button></div><div id="time"></div></header>
@@ -98,15 +111,17 @@ h2 small{color:#706d65}#left{color:#23221e;display:flex;align-items:center;gap:1
  <section id="prep"><div id="warn" hidden></div><div id="dm"></div><div id="chart"></div><div id="strip"></div></section><button id="more" hidden></button>
  <section id="close" hidden><div class="head"><h2>閉店チェック<small>終わったら触って、名前を選ぶ</small></h2><div id="left"></div></div><div id="jobs"></div></section>
 </main>
-<footer><div id="note"></div><button id="snd">触ると音が出ます</button><button id="tst">テンキー<br>の試験</button></footer>
+<footer><div id="note"></div><button id="snd">触ると音が出ます</button><button id="tst"></button></footer>
 <div class="over ask" id="form" hidden></div>
 <div class="over" id="fin" hidden></div>
 <div class="over ask" id="who" hidden></div>
-<div class="over" id="test" hidden><p class="w">試験中：呼び出しの画面は出ません</p><p>届いた回数</p><strong id="cnt">0</strong><p id="last">テンキーを押してください</p><div class="act"><button id="tz">0に戻す</button><button id="tx">試験を終わる</button></div></div>
+<div class="over" id="test" hidden><h2>テンキーの確認<small>付け台から、1〜6と0を1回ずつ押す</small></h2><div class="two"><div id="keys"></div><div class="side"><p id="last"></p><p id="cnt"></p><div><h3>光らないとき</h3><ol><li>この画面を1回触って、もう一度押す</li><li>テンキー正面の電源スイッチを、切って入れ直す</li><li>iPadの下の変換アダプタと、小さい受信機を挿し直す</li><li>テンキーの電池（単4を1本）を替える</li></ol></div></div></div><div class="act"><button id="tz">最初からやり直す</button><button id="tx" class="main">閉じる</button></div></div>
+<div id="toast" hidden></div>
 <div id="call" aria-live="assertive"></div>
 <script>
 // ======== 店の決まり（変えるときはここだけ） ========
 const MSG={1:'お水',2:'お皿を下げて',3:'ドリンクの注文',4:'ガリの補充',5:'とりあえず来て',6:'お会計'};   // 0は取り消し。7〜9は使わない
+const REMIND=[20,60,120,180,240,300];                               // 受けてもらえないとき、もう一度鳴らす秒数（最後に鳴らしたら、表示だけ残す）
 const READ_AT=[9,15];                                               // Museが予約を読む時刻。30分待っても届かなければ知らせる
 const JOBS=[['sumi','炭を火消し壺に入れる'],['fire','炭台のガスの元栓を閉める','炭台の下にあります'],['gas2','厨房のガスの元栓を閉める','火が消えているかも見る']];                              // 閉店作業（おしぼりとゴミのほか）。[変えない記号, 作業, 説明]
 const MAYBE=['2026-12-31','2027-01-03'];                               // この間の夜だけ、ゴミに「今夜は回収なし」を選べる（休みの日が未確認のため）
@@ -128,30 +143,50 @@ const OFF={End:1,ArrowDown:2,PageDown:3,ArrowLeft:4,Clear:5,ArrowRight:6,Home:7,
 let calls=load('sb_calls',[]).filter(z=>MSG[z.k]&&Date.now()-z.at<18e5),ac,lastZero=0,lastDone={};
 try{navigator.audioSession.type='playback'}catch(e){}
 function sound(){const on=!!ac&&ac.state==='running';$('snd').hidden=on;}
-function beep(){try{
+// 音は2つだけ。ピンポン＝呼び出し、ポン＝受けた・取り消した・つながっている
+let blinkAt=0;
+function beep(){blinkAt=Date.now();tone([[0,660],[.28,880]]);}
+function pon(){tone([[0,440]]);}
+function tone(seq){try{
  if(!ac||ac.state==='closed'){ac=new(window.AudioContext||webkitAudioContext)();ac.onstatechange=sound;}
- const go=()=>{sound();[0,.28].forEach((s,i)=>{const o=ac.createOscillator(),v=ac.createGain(),q=ac.currentTime+s;o.frequency.value=i?660:880;v.gain.setValueAtTime(.0001,q);v.gain.exponentialRampToValueAtTime(.5,q+.02);v.gain.exponentialRampToValueAtTime(.0001,q+.5);o.connect(v).connect(ac.destination);o.start(q);o.stop(q+.55);});};
+ const go=()=>{sound();seq.forEach(([s,f])=>{const o=ac.createOscillator(),v=ac.createGain(),q=ac.currentTime+s;o.frequency.value=f;v.gain.setValueAtTime(.0001,q);v.gain.exponentialRampToValueAtTime(.5,q+.02);v.gain.exponentialRampToValueAtTime(.0001,q+.5);o.connect(v).connect(ac.destination);o.start(q);o.stop(q+.55);});};
  if(ac.state==='running')go();else ac.resume().then(go,sound);
 }catch(e){}}
 function num(e){const m=/^(?:Numpad|Digit)(\d)$/.exec(e.code||'');if(/^\d$/.test(e.key))return+e.key;if(e.key in OFF)return OFF[e.key];return m?+m[1]:null;}
+// 記録：押した時刻と、受けた（触った）・取り消した時刻。いまはこのiPadの中だけに残す。お客さんの情報は入れない
+function log(z,how){const L=load('sb_log',[]);L.push([z.at,z.k,how,Date.now(),z.c||1]);save('sb_log',L.slice(-5000));}
+const seen=()=>{const v=load('sb_key',null);return v&&S&&v.day===S.day?v:null};
+let prevKey=0;function alive(){prevKey=load('sb_key',{at:0}).at;save('sb_key',{at:Date.now(),day:key(night(new Date()))});chip();}
+const ago=ms=>{const m=Math.floor(ms/6e4);return m<1?Math.max(1,Math.round(ms/1000))+'秒':m<60?m+'分':Math.floor(m/60)+'時間'+(m%60?m%60+'分':'')};
+function chip(){const v=seen(),b=$('tst');b.className=v?'ok':'no';put(b,v?'テンキー '+new Date(v.at).getHours()+':'+P(new Date(v.at).getMinutes())+' OK':'テンキー 今日はまだ');}
+let toastT;function toast(a,b){$('toast').innerHTML='<div></div><small></small>';$('toast').firstChild.textContent=a;$('toast').lastChild.textContent=b||'';$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,4000);}
 function press(k){const now=Date.now();
- if(k===0){if(now-lastZero>600&&calls.length){calls.pop();show();}lastZero=now;return;}
- if(!MSG[k])return;const x=calls.find(z=>z.k===k);
- if(x){if(now-x.p>3000){x.r=now;x.again=0;beep();show(k);}x.p=now;return;}  // 連打は1件。3秒以上あけた押し直しは催促
+ if(k===0){const twice=now-lastZero<=600;lastZero=now;if(twice)return;pon();
+  if(calls.length){const z=calls.pop();log(z,'取り消し');show();toast('取り消しました',MSG[z.k]);}
+  else toast('テンキーはつながっています',prevKey?'前に押してから '+ago(now-prevKey):'');return;}
+ if(!MSG[k])return;$('toast').hidden=true;const x=calls.find(z=>z.k===k);
+ if(x){if(now-x.p>3000){x.r=now;x.again=0;x.c=(x.c||1)+1;beep();show(k);}x.p=now;return;}  // 連打は1件。3秒以上あけた押し直しは催促
  if(now-(lastDone[k]||0)<1500)return;
- calls.push({k,at:now,p:now,r:now,again:0});beep();show(k);}
-function show(f){save('sb_calls',calls);const c=$('call');c.className=calls.length?'on n'+Math.min(calls.length,4):'';c.innerHTML='';
- for(const z of calls){const b=document.createElement('button'),n=Math.floor((Date.now()-z.at)/60000);b.innerHTML='<b></b><span><i>'+(n?n+'分前':'今')+'</i>触ると消えます</span>';b.firstChild.textContent=MSG[z.k];if(z.k===f)b.className='f';b.onclick=()=>{lastDone[z.k]=Date.now();calls=calls.filter(y=>y!==z);show();};c.append(b);}}
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();const k=num(e);if(e.repeat)return;if(!$('test').hidden)return tested(e);if(k!==null)press(k);});
-setInterval(()=>{let s=0;for(const z of calls)if(!z.again&&Date.now()-z.r>20000){z.again=1;s=1;}if(s)beep();if(calls.length)show();},5000);
+ calls.push({k,at:now,p:now,r:now,again:0,c:1});beep();show(k);}
+function show(f){save('sb_calls',calls);const c=$('call');c.className=calls.length?'on n'+Math.min(calls.length,4):'';c.innerHTML='';if(!calls.length)return;
+ const bl=Date.now()-blinkAt;if(bl<6000){c.classList.add('bl');c.style.setProperty('--d',-bl+'ms');}if(calls.length===1)c.style.setProperty('--fs',Math.min(330,Math.floor((innerWidth-60)/MSG[calls[0].k].length))+'px');
+ const h=document.createElement('p');h.innerHTML='<span style="color:#fff;font-size:27px">付け台から呼ばれています</span>'+(ac&&ac.state==='running'?'':'<u>音が出ていません</u>');c.append(h);
+ for(const z of calls){const b=document.createElement('button'),n=Math.floor((Date.now()-z.at)/60000);b.innerHTML='<b></b><span>'+(z.c>1?'<em>'+z.c+'回目</em>':'')+'<i>'+(n?n+'分前':'今')+'</i><strong>受けたら触る</strong></span>';b.firstChild.textContent=MSG[z.k];if(z.k===f)b.className='f';b.onclick=()=>{lastDone[z.k]=Date.now();calls=calls.filter(y=>y!==z);log(z,'受けた');pon();show();};c.append(b);}}
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;e.preventDefault();const k=num(e);if(e.repeat)return;if(!$('test').hidden&&!passed)return tested(e);$('test').hidden=true;if(k===null)return;alive();press(k);});
+setInterval(()=>{let s=0;for(const z of calls){const n=REMIND.filter(v=>Date.now()-z.r>=v*1000).length;if(n>z.again){z.again=n;s=1;}}if(s)beep();if(calls.length)show();},5000);
 $('snd').onclick=beep;
 
-// ======== テンキーの試験（回数と、前に押してからの時間） ========
-let hits=0,hitAt=0;
-function tested(e){const k=num(e),now=Date.now();hits++;$('cnt').textContent=hits;const g=hitAt?Math.round((now-hitAt)/1000):0;
- $('last').textContent=(k===0?'0：取り消し':MSG[k]?k+'：'+MSG[k]:'使わないキー')+(hitAt?'（前から '+(g>=60?Math.floor(g/60)+'分':'')+g%60+'秒）':'');hitAt=now;beep();}
-const tz=()=>{hits=0;hitAt=0;$('cnt').textContent=0;$('last').textContent='テンキーを押してください';};
-let testAt=0;$('tst').onclick=()=>{tz();testAt=Date.now();$('test').hidden=false;beep();};$('tz').onclick=tz;$('tx').onclick=()=>$('test').hidden=true;
+// ======== テンキーの確認。7つ全部が光ったら終わり。2分さわらなければ自分で閉じる（呼び出しが隠れたままにならないように） ========
+let hits=0,got=new Set(),passed=false,testAt=0;const NEED=[1,2,3,4,5,6,0];
+function keysDraw(){put($('keys'),NEED.map(k=>'<div class="'+(k?'':'z')+(got.has(k)?' on':'')+'"><b>'+k+'</b>'+(k?MSG[k]:'取り消し')+'</div>').join(''));
+ const L=load('sb_log',[]).filter(z=>key(night(new Date(z[0])))===S.day);
+ $('cnt').textContent='届いた回数：'+hits+'回'+(L.length?'　今日の呼び出し：'+L.length+'件':'');}
+function tested(e){const k=num(e);hits++;testAt=Date.now();const ok=k!==null&&NEED.includes(k);if(ok){alive();got.add(k);}
+ passed=NEED.every(v=>got.has(v));$('last').className=passed?'good':'';
+ $('last').textContent=passed?'準備できました':ok?'届きました：'+k+' '+(k?MSG[k]:'取り消し'):'使わないキーです（'+(e.key||'')+' / '+(e.code||'')+'）';keysDraw();passed?beep():pon();
+ if(passed)setTimeout(()=>{if(passed)$('test').hidden=true;},6000);}
+const tz=()=>{hits=0;got.clear();passed=false;testAt=Date.now();$('last').className='';$('last').textContent='1から順に押してください';keysDraw();};
+$('tst').onclick=()=>{tz();$('test').hidden=false;pon();};$('tz').onclick=tz;$('tx').onclick=()=>$('test').hidden=true;
 
 // ======== 日付と画面の切り替え。朝5時までは前の日の夜として扱う ========
 const back=now=>new Date(now-5*36e5);
@@ -206,7 +241,7 @@ function draw(){const now=new Date();today(now);if(mode==='lunch'&&now.getHours(
  $('fin').hidden=!(m==='close'&&!rest&&!finOff);if(!$('fin').hidden)put($('fin'),'<h1>閉店お疲れ様でした</h1><p>'+T.length+'個すべて終わりました<br>'+[...new Set(T.map(t=>S.chk[t.id].who))].map(esc).join('・')+'</p><div class="act"><button>一覧に戻る</button></div>');
  const d=S.day,N=NOTICE.filter(n=>n[0]<=d&&d<=n[1]&&(m==='close'||n[3])).map(n=>'<p'+(n[3]?' class="w"':'')+'>'+n[2]+'</p>'),t=TRASH.filter(z=>z[2](x)).map(z=>z[0]);
  put($('note'),(m==='prep'?'<p>'+(R?'<b>'+V.length+'組 '+V.reduce((s,g)=>s+g.n,0)+'名</b>　':'')+'今夜のゴミ：'+(t.map(z=>'<span class="tg">'+z+'</span>').join('')||'出さない')+'</p>':'')+N.join('')||'<p>お知らせはありません</p>');
- sound();more();if(!$('test').hidden&&Date.now()-Math.max(testAt,hitAt)>18e5)$('test').hidden=true;}
+ sound();more();chip();if(!$('test').hidden&&Date.now()-testAt>12e4)$('test').hidden=true;}
 // 画面に入りきらない組があるときは、必ず知らせる
 function more(){const g=$('strip'),b=$('more'),R=g.getBoundingClientRect(),n=$('prep').hidden?0:[...g.querySelectorAll('.it')].filter(e=>e.getBoundingClientRect().bottom>R.bottom+4).length;b.hidden=!n;b.style.top=(R.top-3)+'px';b.textContent='↓ 下にあと'+n+'件';}
 $('strip').onscroll=more;addEventListener('resize',more);$('more').onclick=()=>$('strip').scrollBy({top:120,behavior:'smooth'});
@@ -266,6 +301,6 @@ $('prep').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const g=
 $('form').onclick=e=>{if(e.target.closest('.main'))$('form').hidden=true;};
 
 async function awake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
-awake();document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();draw();}});addEventListener('pointerdown',()=>{if(!ac||ac.state!=='running')beep();awake();},{once:true});
+awake();document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();draw();}});addEventListener('pointerdown',()=>{if(!ac||ac.state!=='running')pon();awake();},true);
 draw();if(calls.length)show();setInterval(draw,5000);pull();setInterval(pull,18e4);
 </script></body></html>
