@@ -91,10 +91,16 @@ h2 small{color:#706d65}#left{color:#23221e;display:flex;align-items:center;gap:1
 .dlg .act{position:static!important;background:#fff!important;border-top:2px solid #d6d3d0;padding:16px 28px!important;margin:0!important;justify-content:flex-end}.dlg .act .main{flex:none}
 #form dt{color:#706d65}#form dd.al{color:#c9213c}.dlg .c{gap:12px}.dlg .c button{border:2px solid #0077c7;color:#0068ae;border-radius:8px;font-weight:700}
 #test p.w{color:#c9213c}
-/* 押した所が分かるように：触った作業は、名前を選び終わるまで青い枠と青い地。済んだら緑に光る */
-#jobs button{transition:transform .12s,background .12s;position:relative}#jobs button.tap{background:#cfe7f8!important;box-shadow:0 0 0 7px #0077c7!important;transform:scale(.97);z-index:3}#jobs button.tap *{color:#23221e!important}
-#jobs button.pop *{color:#23221e}#jobs button.pop{z-index:3;animation:pop 1.6s ease-out}@keyframes pop{0%,35%{background:#8ed4d0;box-shadow:0 0 0 9px #0f7f85;transform:scale(.97)}100%{box-shadow:0 0 0 0 #0f7f85;transform:none}}
-.dlg button:active,#fin button:active,#tabs button:active{background:#0077c7!important;color:#fff!important;border-color:#0077c7!important}#who .dlg>h2{background:#cfe7f8}
+/* 押し心地：厚みのあるボタン。指が触れた瞬間に沈み、離すと戻る。済んだら丸がはずんでチェックが付く */
+#jobs button,.dlg button,#fin button{--h:7px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .16s cubic-bezier(.34,1.56,.64,1),box-shadow .16s}
+#jobs{gap:14px!important;padding-bottom:8px}#jobs button{border:2px solid #d6d3d0;box-shadow:0 var(--h) 0 #c9c5bf}#jobs .ok{border-color:#9bd0cf;box-shadow:0 var(--h) 0 #8cc4c3}
+@media(max-height:745px){#jobs{gap:9px!important}#jobs button{--h:5px}}
+.dlg .c{gap:18px!important;padding-bottom:8px}.dlg button,#fin button{box-shadow:0 var(--h) 0 #d6d3d0}.dlg .c button{box-shadow:0 var(--h) 0 #9cc9e8}.dlg .act{padding-bottom:22px!important}.dlg .main,#fin .main{box-shadow:0 var(--h) 0 #00548c}
+#jobs button.dn,.dlg button.dn,#fin button.dn{transform:translateY(var(--h));box-shadow:0 0 0 transparent;transition-duration:.03s}
+#jobs button.dn{background:#d9ecfa;border-color:#0077c7}.dlg button.dn{background:#0077c7!important;color:#fff!important;border-color:#0077c7!important}
+#jobs .pop i{animation:pop .38s cubic-bezier(.34,1.56,.64,1)}@keyframes pop{0%{transform:scale(.55)}100%{transform:none}}
+#who:not([hidden]) .dlg{animation:up .16s ease-out}#who.st .dlg{animation:none}@keyframes up{from{transform:translateY(18px);opacity:.4}}
+#tabs button:active{background:#0077c7!important;color:#fff!important}#who .dlg>h2{background:#cfe7f8}
 /* 付け台からの呼び出しと、テンキーの確認 */
 #call p{color:#fff;font-size:27px;font-weight:700;display:flex;justify-content:space-between;gap:20px}#call p u{text-decoration:none;background:#fff;color:#8f1d14;border-radius:6px;padding:0 12px}
 #call em{font-style:normal;font-weight:700;color:#fff;background:#8f1d14;border-radius:8px;padding:2px 14px;font-size:26px;display:inline-block;margin-bottom:6px}
@@ -261,14 +267,20 @@ function who(){const t=pickT,c=S.chk[t.id],N=names();let h='<h2>'+t.n+'</h2>';
  else if(t.opt&&!pickV)h+='<h2>回収がない日は、ゴミを出さないでください</h2><div class="c"><button data-v="出した">出した</button><button data-v="回収なし">今夜は回収なし</button></div><div class="act"><button data-a="x">やめる</button></div>';
  else h+='<h2>だれがやりましたか？</h2><div class="c">'+N.map((n,i)=>'<button data-n="'+i+'">'+esc(n)+'</button>').join('')+(N.length>1?'':'<p style="font-size:28px">スタッフの名前をまだ読めていません</p>')+'</div><div class="act"><button data-a="x">やめる</button></div>';
  dlg($('who'),h);$('who').hidden=false;}
-const jobEl=id=>document.querySelector('#jobs [data-k="'+id+'"]'),untap=()=>document.querySelectorAll('#jobs .tap').forEach(b=>b.classList.remove('tap'));let tapT;
-$('close').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const t=tasks(night(new Date())).find(t=>t.id===b.dataset.k);if(!t)return;untap();b.classList.add('tap');clearTimeout(tapT);tapT=setTimeout(()=>{pickT=t;pickV='';who();},300);}; // どこを押したかを見せてから、小窓を出す
+const jobEl=id=>document.querySelector('#jobs [data-k="'+id+'"]');
+$('close').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const t=tasks(night(new Date())).find(t=>t.id===b.dataset.k);if(!t)return;pickT=t;pickV='';$('who').classList.remove('st');setTimeout(()=>{if(pickT===t)who();},70);};
+// 押し心地：離したときではなく、触れた瞬間に沈めて「コッ」と鳴らす。付け台からの呼び出し（ピンポン）とは別の、短く小さい音
+let dnB=null;const lift=()=>{if(dnB){dnB.classList.remove('dn');dnB=null;}};
+function click(seq){try{if(!ac||ac.state!=='running')return;for(const[f,g,s0,d,v0]of seq){const o=ac.createOscillator(),v=ac.createGain(),q=ac.currentTime+s0;o.frequency.setValueAtTime(f,q);o.frequency.exponentialRampToValueAtTime(g,q+d);v.gain.setValueAtTime(v0,q);v.gain.exponentialRampToValueAtTime(.0001,q+d);o.connect(v).connect(ac.destination);o.start(q);o.stop(q+d);}}catch(e){}}
+const ko=()=>click([[420,140,0,.045,.35]]),done2=()=>click([[660,660,0,.09,.3],[990,990,.08,.2,.3]]);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('#jobs button,.dlg button,#fin button');if(!b)return;lift();dnB=b;b.classList.add('dn');ko();});
+for(const n of['pointerup','pointercancel'])document.addEventListener(n,lift);
 document.addEventListener('touchstart',()=>{},{passive:true}); // iPadで、押している間の色を出すため
 $('who').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,N=names();
- if(d.v){pickV=d.v;return who();}
+ if(d.v){pickV=d.v;$('who').classList.add('st');return who();}
  if(d.n!==undefined){const t=new Date();S.chk[pickT.id]={who:N[+d.n],at:t.getHours()+':'+P(t.getMinutes()),v:pickV};finOff=false;}
  else if(d.a==='undo'){delete S.chk[pickT.id];if(pickT.id==='osh')delete S.chk.oshb;}
- save('sb_day',S);$('who').hidden=true;untap();draw();if(d.n!==undefined){const b=jobEl(pickT.id);if(b){b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),1700);}}};
+ save('sb_day',S);$('who').hidden=true;draw();if(d.n!==undefined){done2();const b=jobEl(pickT.id);if(b){b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),500);}}};
 $('fin').onclick=e=>{if(e.target.closest('button')){finOff=true;draw();}};
 
 // ======== 当日メモ：TableCheckの「ホーム」のスクショから、GASが読み取った文字を出す。文字を読めなかったときだけ、メモの所を切り抜いて画像で出す ========
