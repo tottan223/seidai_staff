@@ -23,12 +23,15 @@ h2{font-size:28px;font-weight:700}h2 small{font-size:23px;font-weight:500;color:
 #form dl{font-size:28px;line-height:1.5;display:grid;grid-template-columns:auto 1fr;gap:10px 28px}#form dt{color:#555d63;white-space:nowrap}#form dd{white-space:pre-line;font-weight:600;overflow-wrap:anywhere}#form dd.al{color:#b3261e}
 #more{position:absolute;right:28px;background:#b3261e;color:#fff;font-size:22px;font-weight:700;border-radius:10px;padding:4px 16px;transform:translateY(-100%)}
 .empty{font-size:28px;line-height:1.7;color:#555d63;border:3px dashed #b9bdbf;border-radius:16px;padding:40px;text-align:center}
-#trash{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.k{border-radius:16px;padding:24px 22px;display:flex;flex-direction:column;justify-content:space-between;background:#fff;border:3px solid #1f4e79;width:100%}
-.k b{font-size:42px;line-height:1.2;white-space:nowrap}.k p{font-size:25px;line-height:1.5;color:#3d464c}.k .s{font-size:31px;line-height:1.35;font-weight:700;color:#1f4e79}
-.k.no{background:transparent;border:3px dashed #b9bdbf}.k.no *{color:#6b7379}
-.k.ok{background:#dcebdf;border-color:#2e6b3e}.k.ok .s{color:#2e6b3e}
-#jobs{display:grid;grid-template-columns:1fr 1fr;gap:10px}#jobs button{background:#fff;border-radius:12px;padding:15px 20px;font-size:26px;font-weight:600}#jobs .ok{background:#dcebdf;color:#2e6b3e}
+#jobs{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(66px,104px);gap:10px}
+#jobs button{background:#fff;border:3px solid #1f4e79;border-radius:12px;padding:4px 18px;display:flex;align-items:center;gap:18px;font-size:32px;font-weight:700;line-height:1.25}
+#jobs i{font-style:normal;font-size:34px;color:#1f4e79}#jobs span{flex:1}#jobs small{display:block;font-size:21px;font-weight:500;color:#555d63}#jobs em{font-style:normal;font-size:22px;text-align:right;white-space:nowrap}
+#jobs .ok{background:#dcebdf;border-color:#2e6b3e}#jobs .ok *{color:#2e6b3e}
+#date{display:flex;align-items:center;gap:12px}#date small{font-size:19px;font-weight:600;line-height:1.25;color:#555d63}
+body.tom:not(.close) header{gap:10px}body.tom:not(.close) #date{font-size:28px;gap:9px}body.tom:not(.close) #date small{font-size:17px}body.tom:not(.close) #tabs{gap:2px}body.tom:not(.close) #tabs button{padding:9px 12px;font-size:22px}body.tom:not(.close) #time{min-width:0}
+#left{font-size:30px;font-weight:700;color:#1f4e79;white-space:nowrap}
+#close{gap:8px!important}#close .head{min-height:44px}#who{justify-content:flex-start;gap:34px}#who .act{margin-top:auto}#who h2{font-size:38px}#who .c button{font-size:34px;padding:22px 34px;min-width:200px}
+#fin{align-items:center;text-align:center;justify-content:center;gap:30px;background:#e6efe8;z-index:4}#fin h1{font-size:84px;color:#2e6b3e}#fin p{font-size:30px;line-height:1.6}#fin .act button{background:#fff}
 footer{display:flex;align-items:stretch;gap:14px}
 #note{flex:1;background:#fff;border-radius:14px;padding:13px 20px;font-size:25px;line-height:1.45}#note p.w{color:#b3261e;font-weight:700}
 #snd{background:#b3261e;color:#fff;font-size:25px;font-weight:700;border-radius:14px;padding:14px 22px}
@@ -44,7 +47,7 @@ footer{display:flex;align-items:stretch;gap:14px}
 #call b{font-size:92px;line-height:1.15}#call.n1 button{flex-direction:column;justify-content:center;gap:40px}#call.n1 b{font-size:130px;white-space:nowrap}#call.n1 span{text-align:center;font-size:32px}#call.n1 i{font-size:40px}#call.n3 b{font-size:72px}#call.n4 b{font-size:58px}
 #call span{flex:none;text-align:right;font-size:26px;color:#4a5359;line-height:1.5}#call i{display:block;font-style:normal;font-weight:700;color:#8f1d14;font-size:30px}
 #call button.f{animation:f .5s 2}@keyframes f{50%{background:#ffd9a0}}
-@media(orientation:portrait){header{flex-wrap:wrap}#tabs{order:3;width:100%}#tabs button{flex:1;text-align:center}#trash{grid-template-columns:1fr}#call.n1 b{font-size:118px}#call b{font-size:72px}}
+@media(orientation:portrait){header{flex-wrap:wrap}#tabs{order:3;width:100%}#tabs button{flex:1;text-align:center}#call.n1 b{font-size:118px}#call b{font-size:72px}}
 #prep{gap:8px!important}#tabs small{font-size:.8em;font-weight:600}
 #chart{flex:1;min-height:424px;position:relative;background:#fff;border:1px solid #c4cac9}
 #chart .ax{position:absolute;left:0;right:0;top:0;height:36px;background:#7f8e8b;color:#fff;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -62,23 +65,25 @@ footer{display:flex;align-items:stretch;gap:14px}
 body:not(.close){padding:12px 20px;gap:9px}body:not(.close) #date,body:not(.close) #time{font-size:34px}body:not(.close) #tabs{padding:4px}body:not(.close) #tabs button{font-size:24px;padding:9px 26px}
 body:not(.close) footer{min-height:50px}body:not(.close) #note{padding:8px 16px;font-size:22px;border-radius:8px}body:not(.close) #tst br{display:none}body:not(.close) #tst{font-size:18px;border-radius:8px}body:not(.close) #snd{padding:8px 18px;font-size:22px;border-radius:8px;background:#1f4e79}
 body.tom #date{color:#8a4b00}body.tom #chart .ax{background:#a5763a}body:not(.close) #tabs button{padding:9px 20px}
+@media(max-width:700px){body.close #snd,body.close #tst{display:none}body.close #note{font-size:16px}.head h2{font-size:22px}.head h2 small{font-size:15px}#left{font-size:22px}body.close{padding:12px}#jobs{grid-template-columns:1fr;grid-auto-rows:minmax(70px,auto)}#jobs button{font-size:20px}#jobs small{font-size:15px}#jobs em{font-size:16px}.head{flex-wrap:wrap}#tabs button{font-size:18px!important;padding:9px 6px!important}#date,#time{font-size:24px!important}#fin h1{font-size:38px}#fin p{font-size:20px}#who .c button{font-size:24px;padding:16px 20px;min-width:0}#who .act{flex-wrap:wrap}}
 </style></head><body>
 <header><div id="date"></div><div id="tabs"><button data-m="night">夜</button><button data-m="lunch">昼<small id="ln"></small></button><button data-m="tom">明日</button><button data-m="close">片付け</button></div><div id="time"></div></header>
 <main>
  <section id="prep"><div id="warn" hidden></div><div id="dm"></div><div id="chart"></div><div id="strip"></div></section><button id="more" hidden></button>
- <section id="close" hidden><div class="head"><h2>今夜出すゴミ<small>夜0時までに、ゴミ置き場へ。出したら触る</small></h2></div><div id="trash"></div><div id="jobs"></div></section>
+ <section id="close" hidden><div class="head"><h2>閉店チェック<small>終わったら触って、名前を選ぶ</small></h2><div id="left"></div></div><div id="jobs"></div></section>
 </main>
 <footer><div id="note"></div><button id="snd">触ると音が出ます</button><button id="tst">テンキー<br>の試験</button></footer>
 <div class="over" id="form" hidden></div>
+<div class="over" id="fin" hidden></div>
+<div class="over" id="who" hidden></div>
 <div class="over" id="test" hidden><p class="w">試験中：呼び出しの画面は出ません</p><p>届いた回数</p><strong id="cnt">0</strong><p id="last">テンキーを押してください</p><div class="act"><button id="tz">0に戻す</button><button id="tx">試験を終わる</button></div></div>
 <div id="call" aria-live="assertive"></div>
 <script>
 // ======== 店の決まり（変えるときはここだけ） ========
 const MSG={1:'お水',2:'お皿を下げて',3:'ドリンクの注文',4:'ガリの補充',5:'とりあえず来て',6:'お会計'};   // 0は取り消し。7〜9は使わない
 const READ_AT=[9,15];                                               // Museが予約を読む時刻。30分待っても届かなければ知らせる
-const JOBS=[];                                                      // 閉店作業の一覧（スタッフの書き出し待ち）
+const JOBS=[['fire','ガスの元栓を閉める']];                              // 閉店作業（おしぼりとゴミのほか）。[変えない記号, 作業]
 const NOTICE=[ // [最初の日, 最後の日, 文, 強調]
- ['2026-12-29','2027-01-03','年末年始は、ゴミの回収がない日があるかもしれません。出す前に確かめてください。',1],
  ['2027-01-04','2027-01-07','1月8日（金）の夜から、不燃ゴミを出す日が 月・水・金 に変わります。',0],
  ['2027-01-08','2027-01-14','不燃ゴミを出す日は、月・水・金 の夜に変わりました。',0]];
 // ゴミの正本：ポータル管理「仕事の手順」＞「ゴミの出し方」。出す曜日＝業者が来る日の前の晩
@@ -126,8 +131,8 @@ const night=now=>{const x=back(now);return new Date(x.getFullYear(),x.getMonth()
 const key=x=>x.getFullYear()+'-'+P(x.getMonth()+1)+'-'+P(x.getDate());
 let okAt=0,tomLunch=false; // tomLunch：明日の画面で昼を見ているか
 let mode='night'; // 夜が基本。昼は15時を過ぎたら夜に戻る。片付けは手で押したときだけ。朝5時に夜へ戻る
-let S=load('sb_day',null);
-function today(now){const d=key(night(now));if(!S||S.day!==d||!('res' in S)){S={day:d,res:S&&S.tom&&S.tom.day===d?S.tom:null,tom:null,done:[]};mode='night';save('sb_day',S);$('form').hidden=true;}}
+let S=load('sb_day',null),finOff=false;
+function today(now){const d=key(night(now));if(!S||S.day!==d||!('res' in S)){S={day:d,res:S&&S.tom&&S.tom.day===d?S.tom:null,tom:null,done:[]};mode='night';save('sb_day',S);$('form').hidden=$('who').hidden=true;finOff=false;}S.chk=S.chk||{};}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.m==='tom'){if(mode==='tom')tomLunch=!tomLunch;else tomLunch=false;}mode=b.dataset.m;draw();});
 function next(f,x){for(let i=1;i<9;i++){const y=new Date(x.getFullYear(),x.getMonth(),x.getDate()+i);if(f(y))return '次は'+(i===1?'明日':W[y.getDay()]+'曜')+'の夜';}}
 // ======== チャート：横が時間、縦が席 ========
@@ -162,21 +167,39 @@ function chart(all,now,lunch){
 function strip(G){const cut=e=>e&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+14),I=new Set();document.querySelectorAll('#chart .bk').forEach(b=>{if(cut(b.querySelector('.a'))||cut(b.querySelector('.q')))I.add(+b.dataset.i)});
  return G.map((g,i)=>{const no=!seats(g.seat).length&&(mins(g.t)<SPLIT)===lunchNow();if(!no&&!I.has(i))return '';const k=kind(g.al),e=extra(g).replace(/\n/g,' ');return '<button class="it" data-i="'+i+'"><span>'+esc(g.t)+' '+esc(g.name)+' '+g.n+'名'+(no?'（席が決まっていません）':'')+'</span><b class="'+k+'">'+esc(word[k](g))+'</b>'+(e?' '+esc(e):'')+'</button>'}).join('');}
 function draw(){const now=new Date();today(now);if(mode==='lunch'&&now.getHours()>=15)mode='night';const x=night(now),m=mode==='close'?'close':'prep',tm=isTom(),y=tm?nextDay():x;
- put($('date'),(tm?'明日 ':'')+(y.getMonth()+1)+'月'+y.getDate()+'日（'+W[y.getDay()]+'）');document.body.classList.toggle('tom',tm);put($('time'),now.getHours()+':'+P(now.getMinutes()));
+ put($('date'),(tm?'明日 ':'')+(y.getMonth()+1)+'月'+y.getDate()+'日（'+W[y.getDay()]+'）'+(m==='prep'&&cur()?'<small>'+readAt(cur().at,now)+'に<br>読んだ予約</small>':''));document.body.classList.toggle('tom',tm);put($('time'),now.getHours()+':'+P(now.getMinutes()));
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));$('prep').hidden=m!=='prep';$('close').hidden=m!=='close';document.body.classList.toggle('close',m==='close');
  const R=cur(),G=R?R.guests:[],w=tm?tomTrouble(now):trouble(now),TL=(S.tom?S.tom.guests:[]).filter(g=>mins(g.t)<SPLIT).length;put(document.querySelector('[data-m=tom]'),'明日'+(tm?'<small> '+(tomLunch?'昼':'夜')+(TL||tomLunch?'（触ると'+(tomLunch?'夜':'昼')+(tomLunch?'':TL+'組')+'）':'')+'</small>':''));
  const lun=(S.res?S.res.guests:[]).filter(g=>mins(g.t)<SPLIT),now15=now.getHours()>=5&&now.getHours()<15;put($('ln'),lun.length&&now15?' '+lun.length+'組':'');const V=G.filter(g=>(mins(g.t)<SPLIT)===lunchNow());
  $('warn').hidden=!w;put($('warn'),w);put($('dm'),(tm?'明日のメモ：':'当日メモ：')+(R?esc(said(R.daymemo)):'<small>まだ読めていません</small>'));
  if(m==='prep'){put($('chart'),chart(G,now,lunchNow()));put($('strip'),strip(G));}
- put($('trash'),TRASH.map(([n,p,f],i)=>{const y=f(x),ok=y&&S.done.includes('t'+i);return '<button data-k="'+(y?'t'+i:'')+'" class="k'+(y?ok?' ok':'':' no')+'"><b>'+n+'</b><p>'+p+'</p><div class="s">'+(ok?'✓ 出した':y?'今夜出す':'今夜は出さない<br>'+next(f,x))+'</div></button>'}).join(''));
- put($('jobs'),JOBS.map((j,i)=>{const ok=S.done.includes('j'+i);return '<button data-k="j'+i+'" class="'+(ok?'ok':'')+'">'+(ok?'✓ ':'□ ')+j+'</button>'}).join(''));$('jobs').hidden=!JOBS.length;
+ const T=tasks(x),rest=T.filter(t=>!S.chk[t.id]).length;put($('left'),rest?'あと'+rest+'つ':'すべて完了');
+ put($('jobs'),T.map(t=>{const c=S.chk[t.id];return '<button data-k="'+t.id+'" class="'+(c?'ok':'')+'"><i>'+(c?'✓':'□')+'</i><span>'+t.n+(t.p?'<small>'+t.p+'</small>':'')+'</span>'+(c?'<em>'+(c.v?c.v+'<br>':'')+esc(c.who)+' '+c.at+'</em>':'')+'</button>'}).join(''));
+ $('fin').hidden=!(m==='close'&&!rest&&!finOff);if(!$('fin').hidden)put($('fin'),'<h1>閉店お疲れ様でした</h1><p>'+T.length+'個すべて終わりました<br>'+[...new Set(T.map(t=>S.chk[t.id].who))].map(esc).join('・')+'</p><div class="act"><button>一覧に戻る</button></div>');
  const d=S.day,N=NOTICE.filter(n=>n[0]<=d&&d<=n[1]&&(m==='close'||n[3])).map(n=>'<p'+(n[3]?' class="w"':'')+'>'+n[2]+'</p>'),t=TRASH.filter(z=>z[2](x)).map(z=>z[0]);
- put($('note'),(m==='prep'?'<p>'+(R?'<b>'+V.length+'組 '+V.reduce((s,g)=>s+g.n,0)+'名</b>　':'')+'今夜のゴミ：'+(t.join('・')||'出さない')+(R?'<small>'+hm(R.at)+' に読んだ予約</small>':'')+'</p>':'')+N.join('')||'<p>お知らせはありません</p>');
+ put($('note'),(m==='prep'?'<p>'+(R?'<b>'+V.length+'組 '+V.reduce((s,g)=>s+g.n,0)+'名</b>　':'')+'今夜のゴミ：'+(t.join('・')||'出さない')+'</p>':'')+N.join('')||'<p>お知らせはありません</p>');
  sound();more();if(!$('test').hidden&&Date.now()-Math.max(testAt,hitAt)>18e5)$('test').hidden=true;}
 // 画面に入りきらない組があるときは、必ず知らせる
 function more(){const g=$('strip'),b=$('more'),R=g.getBoundingClientRect(),n=$('prep').hidden?0:[...g.querySelectorAll('.it')].filter(e=>e.getBoundingClientRect().bottom>R.bottom+4).length;b.hidden=!n;b.style.top=(R.top-3)+'px';b.textContent='↓ 下にあと'+n+'件';}
 $('strip').onscroll=more;addEventListener('resize',more);$('more').onclick=()=>$('strip').scrollBy({top:120,behavior:'smooth'});
-$('close').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||!b.dataset.k)return;const k=b.dataset.k;S.done=S.done.includes(k)?S.done.filter(z=>z!==k):[...S.done,k];save('sb_day',S);draw();};
+// ======== 閉店チェック。終わったら触って、だれがやったかを選ぶ。名前は従業員マスタの在籍者をGASから受け取る。公開のコードには書かない ========
+function tasks(x){const o=S.chk.osh,L=[{id:'osh',n:'おしぼりの残りを見る',p:'空いていない袋が1袋以上あるか',ask:1}];
+ if(o&&o.v==='1袋もない')L.push({id:'oshb',n:'おしぼりを注文する',p:'富士氷室'});
+  TRASH.forEach(([n,p,f],i)=>{if(f(x))L.push({id:'t'+i,n:n+'を出す',p:(i===2?'発泡スチロール・ビン・缶・ペットボトル。':'')+(p?'専用袋で、':'')+'夜0時まで'})});
+ JOBS.forEach(([id,n])=>L.push({id,n}));return L;}
+let pickT=null,pickV='';const names=()=>[...load('sb_staff',[]),'大将'];
+function who(){const t=pickT,c=S.chk[t.id],N=names();let h='<h2>'+t.n+'</h2>';
+ if(c)h+='<p style="font-size:30px">'+(c.v?c.v+'／':'')+esc(c.who)+' '+c.at+'</p><div class="act"><button data-a="undo" class="del">チェックを取り消す</button><button data-a="x" class="main">閉じる</button></div>';
+ else if(t.ask&&!pickV)h+='<h2>空いていない袋は、残っていますか？</h2><div class="c"><button data-v="1袋以上ある">1袋以上ある</button><button data-v="1袋もない">1袋もない → 注文する</button></div><div class="act"><button data-a="x">やめる</button></div>';
+ else h+='<h2>だれがやりましたか？</h2><div class="c">'+N.map((n,i)=>'<button data-n="'+i+'">'+esc(n)+'</button>').join('')+(N.length>1?'':'<p style="font-size:28px">スタッフの名前をまだ読めていません</p>')+'</div><div class="act"><button data-a="x">やめる</button></div>';
+ $('who').innerHTML=h;$('who').hidden=false;}
+$('close').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;pickT=tasks(night(new Date())).find(t=>t.id===b.dataset.k);pickV='';if(pickT)who();};
+$('who').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,N=names();
+ if(d.v){pickV=d.v;return who();}
+ if(d.n!==undefined){const t=new Date();S.chk[pickT.id]={who:N[+d.n],at:t.getHours()+':'+P(t.getMinutes()),v:pickV};finOff=false;}
+ else if(d.a==='undo'){delete S.chk[pickT.id];if(pickT.id==='osh')delete S.chk.oshb;}
+ save('sb_day',S);$('who').hidden=true;draw();};
+$('fin').onclick=e=>{if(e.target.closest('button')){finOff=true;draw();}};
 
 // ======== 予約（Museのメール → GAS → このiPad）。合言葉はこのページの住所の # の後ろだけにあり、公開のコードには入れない ========
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),said=v=>{v=String(v??'').trim();return /^(記載なし|-|ー)?$/.test(v)?'':v};
@@ -188,6 +211,7 @@ const short=v=>{const a=said(v).split(/回答\d*[:：]\s*/),z=a[a.length-1].trim
 const QA=/質問\d*[:：]?\s*アレルギー食材のあるお客様は[\s\S]*$/;
 const extra=g=>{const q=said(g.req);let m=said(g.memo).replace(QA,'').replace(/[／\s]+$/,'');if(q&&m.includes(q))m=m.replace(q,'').replace(/^[／\s]+/,'');return [q,m].filter(v=>v&&v!==said(g.al)).join('\n')};
 const H=new URLSearchParams(location.hash.slice(1)),API=/^[\w-]{20,}$/.test(H.get('api')||'')?'https://script.google.com/macros/s/'+H.get('api')+'/exec':'',KEY=H.get('k')||'';
+const readAt=(t,now)=>{const d=new Date(t);return(key(d)===key(now)?'':(d.getMonth()+1)+'/'+d.getDate()+' ')+d.getHours()+':'+P(d.getMinutes())};
 let failed='',busy=0;const born=Date.now();
 function trouble(now){if(!API||!KEY)return 'このiPadは、まだ予約とつながっていません。TableCheckを見てください';
  if(failed==='key')return '合言葉が違います。TableCheckを見てください';
@@ -201,7 +225,9 @@ function trouble(now){if(!API||!KEY)return 'このiPadは、まだ予約とつ�
  return '';}
 function tomTrouble(now){const w=trouble(now);if(/つながって|合言葉|確認ができて/.test(w))return w;if(!S.tom)return '';if(!S.tom.valid)return '明日の予約の数が合いません。必ずTableCheckを見てください';return w&&S.res&&S.tom.at<=S.res.at?'新しい予約が届いていません。出ているのは'+hm(S.tom.at)+'の分です。TableCheckを見てください':'';}
 const ask=(day,signal)=>fetch(API,{method:'POST',body:JSON.stringify({key:KEY,day}),signal}).then(r=>r.json()),byTime=j=>{j.guests.sort((p,q)=>p.t.padStart(5,'0')<q.t.padStart(5,'0')?-1:p.t.padStart(5,'0')>q.t.padStart(5,'0')?1:0);return j};
-async function pull(){if(!API||!KEY||busy)return;busy=1;const day=S.day,tday=key(nextDay()),c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+// スタッフの名前。読めないときは、前に読んだ名前をそのまま使う
+let staffAt=0;async function staff(){if(!API||!KEY||Date.now()-staffAt<36e5)return;try{const j=await fetch(API,{method:'POST',body:JSON.stringify({key:KEY,want:'staff'})}).then(r=>r.json());if(j.ok&&Array.isArray(j.names)&&j.names.length){staffAt=Date.now();save('sb_staff',j.names.map(String));}}catch(e){}}
+async function pull(){staff();if(!API||!KEY||busy)return;busy=1;const day=S.day,tday=key(nextDay()),c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
  try{const[j,k]=await Promise.all([ask(day,c.signal),ask(tday,c.signal).catch(()=>null)]);
   if(!j.ok){failed=j.error;}else if(j.day===S.day){failed='';okAt=Date.now();if(j.found&&(!S.res||j.at>=S.res.at)){S.res=byTime(j);save('sb_day',S);}
    if(k&&k.ok&&k.found&&k.day===key(nextDay())&&(!S.tom||k.at>=S.tom.at)){S.tom=byTime(k);save('sb_day',S);}}
