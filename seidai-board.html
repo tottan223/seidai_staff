@@ -228,7 +228,8 @@ function show(f){save('sb_calls',calls);const c=$('call');c.className=calls.leng
  if(calls.length===1)c.style.setProperty('--fs',Math.min(330,Math.floor((innerWidth-60)/MSG[calls[0].k].length))+'px');
  const h=document.createElement('p');h.innerHTML='<span style="color:#fff;font-size:27px">付け台から呼ばれています</span>'+(ac&&ac.state==='running'?'':'<u>音が出ていません</u>');c.append(h);
  for(const z of calls){const b=document.createElement('button'),n=Math.floor((Date.now()-z.at)/60000);b.innerHTML='<b></b><span>'+(z.c>1?'<em>'+z.c+'回目</em>':'')+'<i>'+(n?n+'分前':'今')+'</i><strong>受けたら触る</strong></span>';b.firstChild.textContent=MSG[z.k];if(z.k===f)b.className='f';b.onclick=()=>{lastDone[z.k]=Date.now();calls=calls.filter(y=>y!==z);log(z,'受けた');pon();show();};c.append(b);}}
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.tagName==='INPUT'&&!/^Numpad/.test(e.code||''))return;e.preventDefault();const k=num(e);if(e.repeat)return;if(!$('test').hidden&&!passed)return tested(e);$('test').hidden=true;if(k===null)return;alive();press(k);});
+addEventListener('keydown',e=>{if(e.code==='NumLock'||(e.key==='Clear'&&e.code!=='Numpad5')){e.preventDefault();return;}   // テンキーが数字の前後に送るNumLockの信号は無視する。iPadではClearとして届き、5と読み違えていた（2026/12/31）
+ if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.target.tagName==='INPUT'&&!/^Numpad/.test(e.code||''))return;e.preventDefault();const k=num(e);if(e.repeat)return;if(!$('test').hidden&&!passed)return tested(e);$('test').hidden=true;if(k===null)return;alive();press(k);});
 setInterval(()=>{if(calls.length)show();},5000);
 $('snd').onclick=beep;
 
